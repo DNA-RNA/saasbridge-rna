@@ -186,9 +186,9 @@ export default function Analysis() {
               <ContentSection content={analysis.generated_content} />
             )}
 
-            {analysis.status === 'completed' && (
+            {/* {analysis.status === 'completed' && (
               <MarketplaceAction analysis={analysis} />
-            )}
+            )} */}
 
             {/* fal.ai media — image + video */}
             <VideoSection
