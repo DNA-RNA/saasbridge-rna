@@ -106,10 +106,11 @@ fal.config({ credentials: process.env.FAL_KEY });
 ```
 1. URL submit → backend/src/routes/analyze.js → processAnalysis()
 2. scrapeProductPage()     → Scrape.do (kaynak sayfa, super=true)   ← Scrape.do #1
-3. startVideoGeneration()  → fal.ai queue submit (hemen, beklemeden) ← fal.ai
+3. startVideoGeneration()  → geçerli kaynak görseli varsa fal.ai kuyruğuna ekle
 4. scrapeCompetitorPages() → Scrape.do (2 rakip arama sayfası)       ← Scrape.do #2+
 5. analyzeWithWiro()       → llm.wiro.ai (ham HTML → full JSON)      ← Wiro
 6. generateProductImage()  → fal.ai flux/schnell                     ← fal.ai
+7. Video işi yoksa üretilen görselle fal.ai kuyruğuna ekle
 ```
 
 ## Wiro JSON Çıktı Yapısı
@@ -155,6 +156,11 @@ Wiro şu alanları döndürür — frontend'in beklediği JSONB şeması:
 - Her kullanıcı talebinin sonunda bu dosyadaki kalıcı teknik kuralları ve `project_memory.mdf` değişiklik günlüğünü güncelleyin.
 
 ## Son Değişiklikler
+
+### 2026-12-02 — Video için kaynak görsel doğrulaması
+
+- Ürün JSON-LD görseli, paylaşım meta etiketlerinden önce değerlendirilir. Görsel URL’sindeki kaçışlar çözülür ve reklam, banner, logo ve yer tutucu yolları elenir. Geçmiş kayıtlardaki kaynak görseller de aynı kontrolden geçer.
+- Geçerli kaynak görseli bulunmazsa AI ürün görseliyle video başlatılır. Sayfanın HTML’inde rastgele bulunan CDN görselleri kullanılmaz.
 
 ### 2026-12-02 — Video için üretilen görsel yedeği
 

@@ -1,6 +1,6 @@
 import express from 'express';
 import { supabase } from '../supabase/client.js';
-import { scrapeProductPage, scrapeCompetitorPages } from '../scrapers/scrapedo.js';
+import { normalizeProductImage, scrapeProductPage, scrapeCompetitorPages } from '../scrapers/scrapedo.js';
 import { analyzeWithWiro } from '../agents/wiro.js';
 import { generateProductImage, startVideoGeneration } from '../generators/fal.js';
 
@@ -75,9 +75,9 @@ async function processAnalysis(id, url) {
 
     if (error) {
       console.error(`[analysis:${id}] Previous product image lookup failed:`, error.message);
-    } else if (previous?.product_image) {
-      productImage = previous.product_image;
-      videoProductName = previous.product_name;
+    } else {
+      productImage = normalizeProductImage(previous?.product_image, url);
+      if (productImage) videoProductName = previous.product_name || videoProductName;
     }
   }
 
