@@ -2,6 +2,15 @@
 
 Bu dosya kullanıcı talepleri sonrasında yapılan işleri ve devam eden tasarım/teknik kararları kaydeder.
 
+## 2026-12-02 — Header marka adı
+
+- Ana sayfa header alanında logo yanındaki `SaasBridge` metni `autoship` olarak güncellendi.
+- Logo alternatif metni de görünen marka adıyla uyumlu hale getirildi.
+
+## 2026-12-02 — Örnek Trendyol bağlantısında 404 incelemesi
+
+- Airfryer analizinde kayıt bulunuyordu ancak analiz ürün bilgisi ve video işi oluşmadan 404 ile kapanmıştı. Aynı bağlantı Scrape.do üzerinden yeniden kontrol edildiğinde başlık ve görsel alındı. İlk isteğin sağlayıcı yanıt gövdesi kayıtlı olmadığı için kesin tetikleyici doğrulanamadı.
+
 ## 2026-12-02 — Veri tabanlı PDF analiz raporu
 
 - `PDF İndir` akışı, tüm dashboard'u tek ekran görüntüsü olarak PDF'e basmak yerine analiz JSON alanlarından ayrı bir rapor oluşturacak şekilde değiştirildi.

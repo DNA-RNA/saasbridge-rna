@@ -64,8 +64,8 @@ export default function Home() {
       <header className="border-b border-brand-border/70 bg-white/55 backdrop-blur-xl">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src="/logo.svg.svg" alt="SaasBridge" className="h-10 w-10 object-contain" />
-            <span className="font-bold tracking-tight text-brand-ink">SaasBridge</span>
+            <img src="/logo.svg.svg" alt="autoship" className="h-10 w-10 object-contain" />
+            <span className="font-bold tracking-tight text-brand-ink">autoship</span>
           </div>
           <span className="hidden sm:block text-xs font-semibold uppercase tracking-[0.18em] text-brand-muted">Ürün karar platformu</span>
         </div>

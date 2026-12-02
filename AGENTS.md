@@ -143,6 +143,14 @@ Wiro şu alanları döndürür — frontend'in beklediği JSONB şeması:
 
 ## Son Değişiklikler
 
+### 2026-12-02 — Header marka adı
+
+- Ana sayfa header alanında logo yanındaki marka adı ve logo alternatif metni `autoship` olarak güncellendi.
+
+### 2026-12-02 — Örnek Trendyol bağlantısında 404 incelemesi
+
+- Airfryer analiz kaydı yerel API'den okunabildi. Kayıt, ürün verileri oluşmadan 404 ile kapanmıştı. Aynı URL'nin daha sonra Scrape.do üzerinden kontrolünde başlık ve görsel döndü.
+
 ### 2026-12-02 — Veri tabanlı PDF analiz raporu
 
 - `PDF İndir` artık dashboard ekran görüntüsünü dışa aktarmaz. Analiz verilerinden ürün özeti, satış kararı, skor gerekçeleri, pazar/rakip analizi, müşteri içgörüleri, satış içeriği ve kaynaklar içeren sayfalanmış bir A4 raporu üretir.
