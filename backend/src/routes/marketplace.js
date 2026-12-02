@@ -1,4 +1,6 @@
 import express from 'express';
+import { supabase } from '../supabase/client.js';
+import { searchIkasProducts, addImageToProduct } from '../integrations/ikas.js';
 
 const router = express.Router();
 
@@ -90,6 +92,52 @@ router.post('/send-to-trendyol', (req, res) => {
   };
 
   res.json(tyPayload);
+});
+
+// GET /api/marketplace/ikas-products?q=... — search products in dolceev ikas store
+router.get('/ikas-products', async (req, res) => {
+  const q = req.query.q?.trim();
+  if (!q) return res.status(400).json({ error: 'q parametresi zorunlu' });
+
+  try {
+    const products = await searchIkasProducts(q);
+    res.json(products);
+  } catch (err) {
+    console.error('[ikas] search error:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/marketplace/push-to-ikas — upload generated image to ikas product
+// Body: { analysisId, product } where product is the full ikas product object from search
+router.post('/push-to-ikas', async (req, res) => {
+  const { analysisId, product } = req.body;
+  if (!analysisId || !product?.id) {
+    return res.status(400).json({ error: 'analysisId ve product zorunlu' });
+  }
+
+  try {
+    const { data: analysis, error } = await supabase
+      .from('analyses')
+      .select('generated_image_url, product_name')
+      .eq('id', analysisId)
+      .single();
+
+    if (error || !analysis) return res.status(404).json({ error: 'Analiz bulunamadı' });
+    if (!analysis.generated_image_url) {
+      return res.status(400).json({ error: 'Üretilmiş görsel henüz hazır değil' });
+    }
+
+    console.log(`[ikas] Adding AI image to product "${product.name}" (${product.id})...`);
+
+    const updatedProduct = await addImageToProduct(product, analysis.generated_image_url);
+    console.log(`[ikas] Done. Product: ${updatedProduct.name}`);
+
+    res.json({ success: true, product: updatedProduct });
+  } catch (err) {
+    console.error('[ikas] push error:', err.message);
+    res.status(500).json({ error: err.message });
+  }
 });
 
 export default router;

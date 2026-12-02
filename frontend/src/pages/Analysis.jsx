@@ -11,6 +11,7 @@ import CustomerSignals from '../components/Dashboard/CustomerSignals';
 import ContentSection from '../components/Dashboard/ContentSection';
 import VideoSection from '../components/Dashboard/VideoSection';
 import PazarKarti from '../components/Dashboard/PazarKarti';
+import MarketplaceAction from '../components/Dashboard/MarketplaceAction';
 
 const TERMINAL = new Set(['completed', 'error']);
 
@@ -159,6 +160,11 @@ export default function Analysis() {
               generatedImageUrl={analysis.generated_image_url}
               hasVideoJob={!!analysis.fal_video_request_id}
             />
+
+            {/* Marketplace push — only when completed */}
+            {analysis.status === 'completed' && (
+              <MarketplaceAction analysis={analysis} />
+            )}
 
           </div>
         )}

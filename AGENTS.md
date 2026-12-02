@@ -61,6 +61,8 @@ supabase db push
 | `/api/analyze/:id` | GET | Analiz durumu/sonucu (polling) |
 | `/api/analyze` | GET | Son 20 analiz listesi |
 | `/api/video/status/:id` | GET | fal.ai video durumu |
+| `/api/marketplace/ikas-products?q=...` | GET | dolceev ikas'ta ürün ara |
+| `/api/marketplace/push-to-ikas` | POST | AI görseli ikas ürününe yükle (`{analysisId, productId, currentImages}`) |
 
 ## Kritik API Notları
 
@@ -77,6 +79,17 @@ params: { token, url, render: 'true', geoCode: 'TR', super: 'true' }
 // Model: deepseek/v4-1-flash (json_object format destekler)
 POST https://llm.wiro.ai/v1/chat/completions
 Authorization: Bearer v245nwzfwkkc99cvug4k3nni1hpivgzk:cb726c762264ce4583f453c9a35060c3b46ef2b5008949ae4f168011a711abb3
+```
+
+### ikas (dolceev.myikas.com)
+```js
+// OAuth2: POST https://dolceev.myikas.com/api/admin/oauth/token
+//         body: { grant_type: 'client_credentials', client_id, client_secret }
+//         → access_token (Bearer, in-memory cache)
+// GraphQL: https://dolceev.myikas.com/api/admin/graphql
+// Env: IKAS_CLIENT_ID, IKAS_CLIENT_SECRET, IKAS_STORE_URL=https://dolceev.myikas.com
+// Dosya: backend/src/integrations/ikas.js
+// Akış: getAccessToken() → searchIkasProducts() → uploadImageFromUrl() → addImageToProduct()
 ```
 
 ### fal.ai

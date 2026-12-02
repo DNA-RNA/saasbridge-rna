@@ -158,6 +158,25 @@ Rakip arama hedefleri: trendyol, hepsiburada, amazon, n11, pazarama (kaynak hari
 
 ---
 
+## ikas Entegrasyonu (dolceev.myikas.com)
+
+Analiz tamamlandıktan sonra dashboard'da "Mağazana Gönder" bölümü çıkar.
+
+**ikas akışı:**
+1. Kullanıcı "ikas Mağazam var" seçer → dolceev.myikas.com
+2. `GET /api/marketplace/ikas-products?q=...` → ürün arar (GraphQL `listProduct`)
+3. Ürün seçtikten sonra "Görseli Ekle" butonuna basar
+4. `POST /api/marketplace/push-to-ikas` → fal.ai görselini ikas CDN'e yükler (`createUploadUrl` mutation + PUT) → `saveProduct` mutation ile ürüne ekler
+
+**Gerekli env değişkeni:** `IKAS_API_TOKEN` (dolceev admin → Settings → Developers → API Keys)
+
+**Dosyalar:**
+- `backend/src/integrations/ikas.js` — GraphQL client, upload, saveProduct
+- `backend/src/routes/marketplace.js` — `/ikas-products` ve `/push-to-ikas` endpoint'leri
+- `frontend/src/components/Dashboard/MarketplaceAction.jsx` — platform seçimi, ürün arama, push UI
+
+---
+
 ## Bilinen Sorunlar & Çözümleri
 
 | Sorun | Çözüm |
