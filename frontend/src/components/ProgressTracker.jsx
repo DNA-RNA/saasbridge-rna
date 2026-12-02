@@ -42,7 +42,7 @@ export default function ProgressTracker({ status, hasVideoJob }) {
               <div className="flex flex-col items-center flex-shrink-0">
                 <div className={`
                   w-9 h-9 rounded-full flex items-center justify-center transition-all
-                  ${done ? 'bg-green-500' : active ? 'bg-brand-orange animate-pulse-glow' : 'bg-brand-border'}
+                  ${done ? 'bg-brand-blue' : active ? 'bg-brand-orange animate-pulse-glow' : 'bg-brand-border'}
                 `}>
                   {done ? (
                     <Check size={16} className="text-white" />
@@ -53,7 +53,7 @@ export default function ProgressTracker({ status, hasVideoJob }) {
                   )}
                 </div>
                 <div className="mt-2 text-center w-20">
-                  <div className={`text-xs font-medium ${active ? 'text-brand-orange' : done ? 'text-green-400' : 'text-brand-muted'}`}>
+                  <div className={`text-xs font-medium ${active ? 'text-brand-orange' : done ? 'text-brand-success' : 'text-brand-muted'}`}>
                     {step.label}
                   </div>
                   <div className="text-xs text-brand-muted mt-0.5 leading-tight">{step.desc}</div>
@@ -61,7 +61,7 @@ export default function ProgressTracker({ status, hasVideoJob }) {
               </div>
 
               {idx < STEPS.length - 1 && (
-                <div className={`flex-1 h-0.5 mb-8 ${done ? 'bg-green-500' : 'bg-brand-border'}`} />
+                <div className={`flex-1 h-0.5 mb-8 ${done ? 'bg-brand-blue' : 'bg-brand-border'}`} />
               )}
             </React.Fragment>
           );

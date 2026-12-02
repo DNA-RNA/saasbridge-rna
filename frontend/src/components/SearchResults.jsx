@@ -1,11 +1,6 @@
 import React from 'react';
 import { X, TrendingUp, Star } from 'lucide-react';
-
-const MARKETPLACE_COLORS = {
-  trendyol: '#F27A1A',
-  hepsiburada: '#FF6000',
-  amazon: '#FF9900',
-};
+import MarketplaceBrand from './MarketplaceBrand';
 
 export default function SearchResults({ results, onAnalyze, onClose }) {
   if (!results?.grouped?.length) {
@@ -23,7 +18,7 @@ export default function SearchResults({ results, onAnalyze, onClose }) {
         <h2 className="font-bold text-lg">
           <span className="text-brand-orange">"{results.query}"</span> için sonuçlar
         </h2>
-        <button onClick={onClose} className="text-brand-muted hover:text-white">
+        <button onClick={onClose} className="text-brand-muted hover:text-brand-ink">
           <X size={18} />
         </button>
       </div>
@@ -32,11 +27,7 @@ export default function SearchResults({ results, onAnalyze, onClose }) {
         {results.grouped.map((group) => (
           <div key={group.marketplace}>
             <div className="flex items-center gap-2 mb-3">
-              <div
-                className="w-2 h-2 rounded-full"
-                style={{ backgroundColor: MARKETPLACE_COLORS[group.marketplace] || '#888' }}
-              />
-              <h3 className="font-semibold">{group.marketplaceName}</h3>
+              <MarketplaceBrand marketplace={group.marketplace} compact />
               <span className="text-brand-muted text-sm">({group.products.length} ürün)</span>
             </div>
 
@@ -69,7 +60,7 @@ export default function SearchResults({ results, onAnalyze, onClose }) {
                   </div>
                   {p.url && (
                     <button
-                      className="mt-3 w-full flex items-center justify-center gap-1 text-xs text-brand-orange hover:text-white border border-brand-orange/40 hover:bg-brand-orange rounded-lg py-1.5 transition-colors"
+                      className="mt-3 w-full flex items-center justify-center gap-1 text-xs text-brand-ink border border-brand-border hover:border-brand-orange bg-brand-surface rounded-full py-2 transition-colors"
                       onClick={(e) => { e.stopPropagation(); onAnalyze(p.url); }}
                     >
                       <TrendingUp size={12} />

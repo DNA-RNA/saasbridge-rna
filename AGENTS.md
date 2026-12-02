@@ -95,7 +95,8 @@ Authorization: Bearer v245nwzfwkkc99cvug4k3nni1hpivgzk:cb726c762264ce4583f453c9a
 ### fal.ai
 ```js
 // SDK result wrapper: result.data.images[0].url (not result.images[0].url)
-// Video model: stable-video-diffusion (hızlı ~30-60s, WAN 2-3dk'yı geçti)
+// Video modeli: fal-ai/minimax/video-01-live/image-to-video
+// İlk kare için kaynak ürün görseli image_url alanında gönderilir.
 // Image model: fal-ai/flux/schnell
 fal.config({ credentials: process.env.FAL_KEY });
 ```
@@ -143,6 +144,86 @@ Wiro şu alanları döndürür — frontend'in beklediği JSONB şeması:
 | `CustomerSignals` | `customer_signals` | topPraises/topComplaints + kaynak linkleri + FAQ |
 | `ContentSection` | `generated_content` | Satış kiti: başlık, açıklama, özellikler, FAQ cevap |
 | `VideoSection` | `generated_image_url`, video polling | fal.ai görsel + video |
+
+## Frontend Tasarım Sistemi
+
+- Ana palet: `#FFCCBB`, `#F78D7D`, `#CB9897`, `#9BB9C3`, `#947481`.
+- Logo: `/logo.svg.svg`; favicon: `/favicon.svg`.
+- Pazaryeri marka görselleri: `/brands/trendyol-logo.png`, `/brands/ikas-logo.png`, `/brands/hepsiburada-logo.png` ve `/brands/amazon.png`.
+- Ortak pazaryeri sunumu için `src/components/MarketplaceBrand.jsx` kullanılmalı; logo/isim sunumunu bileşenlerde tekrar oluşturmayın.
+- Arayüz dili açık zeminli, editoryal ve veri odaklıdır. Gereksiz gradient, emoji, neon parıltı, yoğun pill ve iç içe kart kullanımından kaçının.
+- Her kullanıcı talebinin sonunda bu dosyadaki kalıcı teknik kuralları ve `project_memory.mdf` değişiklik günlüğünü güncelleyin.
+
+## Son Değişiklikler
+
+### 2026-12-02 — Header marka adı
+
+- Ana sayfa header alanında logo yanındaki marka adı ve logo alternatif metni `autoship` olarak güncellendi.
+
+### 2026-12-02 — Örnek Trendyol bağlantısında 404 incelemesi
+
+- Airfryer analiz kaydı yerel API'den okunabildi. Kayıt, ürün verileri oluşmadan 404 ile kapanmıştı. Aynı URL'nin daha sonra Scrape.do üzerinden kontrolünde başlık ve görsel döndü.
+
+### 2026-12-02 — Veri tabanlı PDF analiz raporu
+
+- `PDF İndir` artık dashboard ekran görüntüsünü dışa aktarmaz. Analiz verilerinden ürün özeti, satış kararı, skor gerekçeleri, pazar/rakip analizi, müşteri içgörüleri, satış içeriği ve kaynaklar içeren sayfalanmış bir A4 raporu üretir.
+- PDF sayfalarında ortak başlık, ürün adı, sayfa numarası ve rapor notu bulunur. Türkçe karakterler tarayıcı tabanlı rapor render akışıyla korunur.
+
+### 2026-12-02 — Video yanıt süresi incelemesi
+
+- Son tamamlanan video işinde fal.ai `metrics.inference_time` değerini 469,7 saniye olarak bildirdi. Bu ölçüm modelin çalışma süresidir. Arayüz video durumunu 5 saniye arayla kontrol eder.
+
+### 2026-12-02 — Banner logo kullanımı
+
+- Ana sayfa banner’ında başlık ve ürün arama formu solda, büyük `/logo.svg.svg` görseli sağda yer alır. Mobilde logo formun altına geçer.
+
+### 2026-12-02 — Video için kaynak görsel yedeği
+
+- Kaynak sayfa görsel döndürmezse video için yalnızca aynı ürün URL’sine ait önceki kaynak görseli kullanılır. Görsel bulunamadığında arayüz video işinin neden başlamadığını açıklar.
+
+### 2026-12-02 — Hepsiburada logosu
+
+- Hepsiburada satırlarında harf rozeti yerine `/brands/hepsiburada-logo.png` ortak `MarketplaceBrand` bileşeni üzerinden gösteriliyor.
+
+### 2026-12-02 — Ürün referanslı video
+
+- MiniMax video isteği image-to-video adresine geçirildi. Kaynak ürün görseli ve sayfa başlığı kullanılıyor. Prompt ürünün görünümünü koruyup hareketi hafif kamera yaklaşmasıyla sınırlıyor.
+
+### 2026-12-02 — Tarayıcı başlığı
+
+- Frontend tarayıcı başlığı `Autoship - make your ship easier1` olarak güncellendi.
+
+### 2026-12-02 — Video oynatma doğrulaması
+
+- Son analiz için fal.ai video sonucunu döndürdü. Kullanıcı videonun analiz ekranında açıldığını doğruladı.
+
+### 2026-12-02 — Amazon logosu
+
+- Amazon görseli ortak `MarketplaceBrand` bileşenine eklendi.
+
+### 2026-12-02 — Backend açılış hatası
+
+- `fal.js` içindeki birleşmiş iki video durum akışı tek bir `try/catch` bloğunda toplandı. Kuyruk işlemlerinde güncel MiniMax model adresi ortak kullanılıyor.
+
+### 2026-12-02 — fal.ai video sonucu
+
+- Eski model adresi video sonucu alınırken `403 endpoint_not_priced` döndürüyordu. Yeni işler LTX 2.3 Fast ile 6 saniyelik klip ister.
+- Kalıcı fal.ai hataları ve video URL'si eksik sonuçlar başarısız durumuna çevrilir. Arayüz, üretim süresi tahmini yerine klip uzunluğunu gösterir.
+- Canlı fal.ai testi 33 saniyede erişilebilir bir MP4 döndürdü.
+
+### 2026-12-02 — Video bekleme metni
+
+- Video üretilirken arayüzde gösterilen süre tahmini 5–8 saniye olarak güncellendi.
+- fal.ai video isteği `num_frames: 25` ve `fps: 7` gönderir. Bu ayarlar yaklaşık 3,6 saniyelik oynatma süresine karşılık gelir.
+
+### 2026-12-02 — Frontend görsel yenileme
+
+- Eski koyu/neon tema yeni pastel palete geçirildi; DM Sans + Manrope tipografi sistemi eklendi.
+- Ana sayfa sade, editoryal hero ve çizgisel özellik anlatımıyla yenilendi.
+- Yeni SaasBridge logo ve favicon varlıkları arayüze bağlandı.
+- Analiz skorundaki trafik ışığı kaldırılıp sade sayısal skor kartına dönüştürüldü.
+- Trendyol ve ikas logoları ortak `MarketplaceBrand` bileşeniyle pazar alanlarına bağlandı.
+- `MarketplaceAction` analiz sonucunda yeniden gösteriliyor ve ikas mağaza açma rehberi backend'e eklendi.
 
 ## Demo Hazırlık Checklist
 

@@ -104,7 +104,7 @@ export default function CustomerSignals({ signals }) {
             <ul className="space-y-3">
               {questions.map((item, i) => (
                 <li key={i} className="text-sm">
-                  <p className="text-white font-medium leading-snug">
+                  <p className="text-brand-ink font-medium leading-snug">
                     {item.question || item}
                   </p>
                   {item.answer && (

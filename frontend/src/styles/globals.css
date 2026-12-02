@@ -4,25 +4,33 @@
 
 @layer base {
   body {
-    @apply bg-brand-dark text-white font-sans antialiased;
+    @apply bg-brand-dark text-brand-ink font-sans antialiased;
+    background-image: radial-gradient(circle at 8% 3%, rgba(255, 204, 187, .38), transparent 28%), radial-gradient(circle at 92% 12%, rgba(155, 185, 195, .24), transparent 26%);
+    min-width: 320px;
   }
 
   * {
     @apply box-border;
   }
+
+  h1, h2, h3 { font-family: 'Manrope', 'DM Sans', sans-serif; }
+
+  ::selection { background: #FFCCBB; color: #3F3438; }
 }
 
 @layer components {
   .card {
-    @apply bg-brand-card border border-brand-border rounded-2xl p-6;
+    @apply bg-brand-card border border-brand-border rounded-[1.35rem] p-6;
+    box-shadow: 0 14px 40px rgba(148, 116, 129, .08);
   }
 
   .btn-primary {
-    @apply bg-brand-orange hover:bg-orange-500 text-white font-semibold px-6 py-3 rounded-xl transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply bg-brand-ink hover:bg-brand-muted text-white font-semibold px-6 py-3 rounded-full transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+    box-shadow: 0 8px 18px rgba(63, 52, 56, .16);
   }
 
   .btn-secondary {
-    @apply bg-brand-border hover:bg-opacity-80 text-white font-medium px-5 py-2.5 rounded-xl transition-colors duration-200;
+    @apply bg-brand-surface hover:bg-brand-border text-brand-ink font-medium px-5 py-2.5 rounded-full transition-colors duration-200;
   }
 
   .score-bar {
@@ -38,13 +46,13 @@
   }
 
   .section-title {
-    @apply text-lg font-bold text-white mb-4;
+    @apply text-lg font-bold text-brand-ink mb-4;
   }
 }
 
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(242, 122, 26, 0.4); }
-  50% { box-shadow: 0 0 0 8px rgba(242, 122, 26, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(247, 141, 125, 0.35); }
+  50% { box-shadow: 0 0 0 8px rgba(247, 141, 125, 0); }
 }
 
 .animate-pulse-glow {
@@ -55,9 +63,9 @@
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #1A1D2E;
+  background: #FFF1EC;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2E3150;
+  background: #CB9897;
   border-radius: 3px;
 }

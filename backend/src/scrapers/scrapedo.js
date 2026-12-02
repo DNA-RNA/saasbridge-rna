@@ -1,9 +1,10 @@
 import axios from 'axios';
+import { load } from 'cheerio';
 
 const TOKEN = process.env.SCRAPEDO_TOKEN;
 const BASE = 'https://api.scrape.do/';
 
-// Raw HTML fetch only — parsing is Wiro's job
+// Wiro receives the raw HTML for analysis.
 async function fetchHtml(url) {
   const { data } = await axios.get(BASE, {
     params: {
@@ -22,12 +23,15 @@ async function fetchHtml(url) {
 export async function scrapeProductPage(url) {
   const marketplace = detectMarketplace(url);
   const html = await fetchHtml(url);
+  const $ = load(html);
 
   return {
     marketplace,
     sourceUrl: url,
     html,
-    // Quick og:image extraction without full cheerio — for fal video start
+    title: $('meta[property="og:title"]').attr('content')?.trim()
+      || $('meta[name="twitter:title"]').attr('content')?.trim()
+      || $('title').first().text().trim(),
     image: extractOgImage(html),
   };
 }
