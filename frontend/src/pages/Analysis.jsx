@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Download } from 'lucide-react';
 import { getAnalysis, getVideoStatus } from '../lib/api';
-import { exportDashboardPDF } from '../lib/pdf';
+import { exportAnalysisPDF } from '../lib/pdf';
 import ProgressTracker from '../components/ProgressTracker';
 import ScoreCard from '../components/Dashboard/ScoreCard';
 import ProductInfo from '../components/Dashboard/ProductInfo';
@@ -86,8 +86,14 @@ export default function Analysis() {
 
   const handleExportPDF = async () => {
     setExporting(true);
-    await exportDashboardPDF('dashboard-content', `saasbridge-${analysis?.product_name || id}`);
-    setExporting(false);
+    try {
+      await exportAnalysisPDF(analysis, `saasbridge-${analysis?.product_name || id}`);
+    } catch (error) {
+      console.error('PDF export error:', error);
+      window.alert('PDF oluşturulamadı. Lütfen tekrar deneyin.');
+    } finally {
+      setExporting(false);
+    }
   };
 
   const isLoading = !analysis || !TERMINAL.has(analysis.status);
@@ -186,6 +192,7 @@ export default function Analysis() {
             <VideoSection
               videoStatus={displayedVideoStatus}
               generatedImageUrl={analysis.generated_image_url}
+              hasProductImage={!!analysis.product_image}
               hasVideoJob={!!videoRequestId}
               analysisCompleted={analysis.status === 'completed'}
             />

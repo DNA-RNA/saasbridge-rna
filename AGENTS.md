@@ -136,12 +136,33 @@ Wiro şu alanları döndürür — frontend'in beklediği JSONB şeması:
 
 - Ana palet: `#FFCCBB`, `#F78D7D`, `#CB9897`, `#9BB9C3`, `#947481`.
 - Logo: `/logo.svg.svg`; favicon: `/favicon.svg`.
-- Pazaryeri marka görselleri: `/brands/trendyol-logo.png`, `/brands/ikas-logo.png` ve `/brands/amazon.png`.
+- Pazaryeri marka görselleri: `/brands/trendyol-logo.png`, `/brands/ikas-logo.png`, `/brands/hepsiburada-logo.png` ve `/brands/amazon.png`.
 - Ortak pazaryeri sunumu için `src/components/MarketplaceBrand.jsx` kullanılmalı; logo/isim sunumunu bileşenlerde tekrar oluşturmayın.
 - Arayüz dili açık zeminli, editoryal ve veri odaklıdır. Gereksiz gradient, emoji, neon parıltı, yoğun pill ve iç içe kart kullanımından kaçının.
 - Her kullanıcı talebinin sonunda bu dosyadaki kalıcı teknik kuralları ve `project_memory.mdf` değişiklik günlüğünü güncelleyin.
 
 ## Son Değişiklikler
+
+### 2026-12-02 — Veri tabanlı PDF analiz raporu
+
+- `PDF İndir` artık dashboard ekran görüntüsünü dışa aktarmaz. Analiz verilerinden ürün özeti, satış kararı, skor gerekçeleri, pazar/rakip analizi, müşteri içgörüleri, satış içeriği ve kaynaklar içeren sayfalanmış bir A4 raporu üretir.
+- PDF sayfalarında ortak başlık, ürün adı, sayfa numarası ve rapor notu bulunur. Türkçe karakterler tarayıcı tabanlı rapor render akışıyla korunur.
+
+### 2026-12-02 — Video yanıt süresi incelemesi
+
+- Son tamamlanan video işinde fal.ai `metrics.inference_time` değerini 469,7 saniye olarak bildirdi. Bu ölçüm modelin çalışma süresidir. Arayüz video durumunu 5 saniye arayla kontrol eder.
+
+### 2026-12-02 — Banner logo kullanımı
+
+- Ana sayfa banner’ında başlık ve ürün arama formu solda, büyük `/logo.svg.svg` görseli sağda yer alır. Mobilde logo formun altına geçer.
+
+### 2026-12-02 — Video için kaynak görsel yedeği
+
+- Kaynak sayfa görsel döndürmezse video için yalnızca aynı ürün URL’sine ait önceki kaynak görseli kullanılır. Görsel bulunamadığında arayüz video işinin neden başlamadığını açıklar.
+
+### 2026-12-02 — Hepsiburada logosu
+
+- Hepsiburada satırlarında harf rozeti yerine `/brands/hepsiburada-logo.png` ortak `MarketplaceBrand` bileşeni üzerinden gösteriliyor.
 
 ### 2026-12-02 — Ürün referanslı video
 

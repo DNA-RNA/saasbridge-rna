@@ -2,6 +2,7 @@ import React from 'react';
 
 const BRAND_ASSETS = {
   amazon: '/brands/amazon.png',
+  hepsiburada: '/brands/hepsiburada-logo.png',
   trendyol: '/brands/trendyol-logo.png',
   ikas: '/brands/ikas-logo.png',
 };

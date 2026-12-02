@@ -2,6 +2,31 @@
 
 Bu dosya kullanıcı talepleri sonrasında yapılan işleri ve devam eden tasarım/teknik kararları kaydeder.
 
+## 2026-12-02 — Veri tabanlı PDF analiz raporu
+
+- `PDF İndir` akışı, tüm dashboard'u tek ekran görüntüsü olarak PDF'e basmak yerine analiz JSON alanlarından ayrı bir rapor oluşturacak şekilde değiştirildi.
+- Rapor; yönetici özeti, ürün metrikleri, satış skoru ve gerekçeleri, fiyat/rakip karşılaştırması, müşteri övgü/şikayet/soruları, hazır satış içeriği ve kaynakları kapsar.
+- İçerik A4 sayfalara taşmadan yerleştirilir; her sayfada SaasBridge başlığı, ürün adı ve sayfa numarası gösterilir. Türkçe karakterler HTML/canvas tabanlı render ile korunur.
+- PDF üretim hatasında buton durumu artık `finally` ile sıfırlanır ve kullanıcıya hata mesajı gösterilir.
+
+## 2026-12-02 — Video yanıt süresi incelemesi
+
+- Son tamamlanan video işinin fal.ai çalışma süresi 469,7 saniye olarak ölçüldü. Bu kayıttan kuyrukta bekleme süresi ayrı olarak belirlenemedi.
+
+## 2026-12-02 — Banner logo kullanımı
+
+- SaasBridge logosu küçük etiket rozetinden çıkarılıp banner’ın sağında büyük boyutta gösteriliyor. Başlık, açıklama, arama formu ve örnek bağlantılar solda hizalanıyor.
+- Mobilde mevcut `/logo.svg.svg` görseli formun altında sağa hizalanıyor.
+
+## 2026-12-02 — Video için kaynak görsel yedeği
+
+- Trendyol ürün sayfası görselsiz döndüğünde video işi başlamıyordu. Yeni analiz aynı URL’ye ait geçmiş kayıttaki kaynak görselini kullanabilir. Kaynak görsel yoksa analiz ekranı nedeni gösterir.
+
+## 2026-12-02 — Hepsiburada logosu
+
+- `MarketplaceBrand.jsx` içindeki marka varlıklarına `/brands/hepsiburada-logo.png` eklendi.
+- Ortak marka bileşenini kullanan alanlarda Hepsiburada için `HE` harf rozeti yerine gerçek logo gösteriliyor.
+
 ## 2026-12-02 — Tarayıcı başlığı
 
 - `frontend/index.html` içindeki sayfa başlığı `Autoship - make your ship easier1` olarak değiştirildi.

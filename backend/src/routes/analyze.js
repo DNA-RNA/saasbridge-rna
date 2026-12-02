@@ -59,17 +59,37 @@ async function processAnalysis(id, url) {
   console.log(`[scrape.do] Fetching source: ${url}`);
 
   const source = await scrapeProductPage(url);
+  let productImage = source.image;
+  let videoProductName = source.title;
 
-  // og:image hemen kaydet — fal video için erken başlatacağız
-  if (source.image) {
-    await db({ source_url: url, source_marketplace: source.marketplace, product_image: source.image });
+  if (!productImage) {
+    const { data: previous, error } = await supabase
+      .from('analyses')
+      .select('product_image, product_name')
+      .eq('source_url', url)
+      .neq('id', id)
+      .not('product_image', 'is', null)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (error) {
+      console.error(`[analysis:${id}] Previous product image lookup failed:`, error.message);
+    } else if (previous?.product_image) {
+      productImage = previous.product_image;
+      videoProductName = previous.product_name;
+    }
   }
 
-  // ── 2. fal.ai video — og:image alır almaz hemen başlat (async) ───────────
+  if (productImage) {
+    await db({ source_url: url, source_marketplace: source.marketplace, product_image: productImage });
+  }
+
+  // ── 2. fal.ai video — ürün görseli bulunur bulunmaz başlat ───────────────
   let falVideoRequestId = null;
-  if (source.image) {
+  if (productImage) {
     try {
-      falVideoRequestId = await startVideoGeneration(source.image, source.title);
+      falVideoRequestId = await startVideoGeneration(productImage, videoProductName);
       await db({ fal_video_request_id: falVideoRequestId });
       console.log(`[fal] Video job started: ${falVideoRequestId}`);
     } catch (err) {
@@ -107,7 +127,7 @@ async function processAnalysis(id, url) {
     source_url: url,
     source_marketplace: source.marketplace,
     product_name: p.name,
-    product_image: source.image,
+    product_image: productImage,
     current_price: p.currentPrice,
     original_price: p.originalPrice,
     discount_percent: (p.originalPrice && p.currentPrice)
@@ -144,7 +164,7 @@ async function processAnalysis(id, url) {
   let generatedImageUrl = null;
   if (wiro.imagePrompt) {
     try {
-      generatedImageUrl = await generateProductImage(source.image, wiro.imagePrompt);
+      generatedImageUrl = await generateProductImage(productImage, wiro.imagePrompt);
       console.log(`[fal] Image generated: ${generatedImageUrl}`);
     } catch (err) {
       console.error('[fal] Image failed:', err.message);

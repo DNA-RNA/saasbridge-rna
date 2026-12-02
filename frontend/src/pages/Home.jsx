@@ -73,70 +73,76 @@ export default function Home() {
 
       {/* Hero */}
       <main className="max-w-6xl mx-auto px-6 pt-16 md:pt-24 pb-16">
-        <div className="max-w-4xl mb-12">
-          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-brand-muted mb-7">
-            <span className="w-7 h-px bg-brand-orange" /> Canlı pazar verisi
-          </div>
-
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-extrabold leading-[1.04] tracking-[-0.045em] mb-6 text-brand-ink">
-            Ürünü değil,<br />
-            <span className="text-brand-orange">kararını analiz et.</span>
-          </h1>
-
-          <p className="text-lg md:text-xl text-brand-muted max-w-2xl leading-relaxed">
-            Bir ürün linkinden fiyat, rekabet ve müşteri sinyallerini çıkar. Ne satacağını sezgiyle değil, güncel pazar verisiyle seç.
-          </p>
-        </div>
-
-        {/* Search Box */}
-        <form onSubmit={handleSubmit} className="relative">
-          <div className="flex flex-col sm:flex-row sm:items-center bg-white border border-brand-border rounded-[1.4rem] overflow-hidden focus-within:border-brand-orange transition-all shadow-[0_20px_60px_rgba(148,116,129,.12)] p-2">
-            <div className="flex items-center gap-2 pl-5 text-brand-muted">
-              {isUrl(input) ? <Link size={18} /> : <Search size={18} />}
+        <div className="grid items-center gap-10 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-brand-muted mb-7">
+              <span className="w-7 h-px bg-brand-orange" /> Canlı pazar verisi
             </div>
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ürün linki yapıştır ya da 'terlik' gibi anahtar kelime yaz..."
-              className="flex-1 bg-transparent text-brand-ink placeholder-brand-muted/70 px-4 py-4 text-base outline-none min-w-0"
-            />
-            <button
-              type="submit"
-              disabled={!input.trim() || loading || searching}
-              className="btn-primary m-2 flex items-center gap-2 whitespace-nowrap"
-            >
-              {loading || searching ? (
-                <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <ArrowUpRight size={16} />
-              )}
-              {isUrl(input) ? 'Analiz Et' : 'Ara'}
-            </button>
-          </div>
-        </form>
 
-        {error && (
-          <p className="text-red-400 text-sm mt-3 text-center">{error}</p>
-        )}
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold leading-[1.04] tracking-[-0.045em] mb-6 text-brand-ink">
+              Ürünü değil,<br />
+              <span className="text-brand-orange">kararını analiz et.</span>
+            </h1>
 
-        {/* Quick examples */}
-        {!searchResults && (
-          <div className="mt-6 flex flex-wrap justify-center gap-2">
-            {EXAMPLE_PRODUCTS.map((url, i) => {
-              const label = ['Trendyol Airfryer', 'HB AirPods Pro', 'Amazon Logitech'][i];
-              return (
+            <p className="text-lg md:text-xl text-brand-muted max-w-2xl leading-relaxed">
+              Bir ürün linkinden fiyat, rekabet ve müşteri sinyallerini çıkar. Ne satacağını sezgiyle değil, güncel pazar verisiyle seç.
+            </p>
+
+            <form onSubmit={handleSubmit} className="mt-8">
+              <div className="flex flex-col sm:flex-row sm:items-center bg-white border border-brand-border rounded-[1.4rem] overflow-hidden focus-within:border-brand-orange transition-all shadow-[0_20px_60px_rgba(148,116,129,.12)] p-2">
+                <div className="flex shrink-0 items-center pl-5 text-brand-muted">
+                  {isUrl(input) ? <Link size={18} /> : <Search size={18} />}
+                </div>
+                <input
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Ürün linki yapıştır ya da 'terlik' gibi anahtar kelime yaz..."
+                  className="flex-1 bg-transparent text-brand-ink placeholder-brand-muted/70 px-4 py-4 text-base outline-none min-w-0"
+                />
                 <button
-                  key={i}
-                  onClick={() => setInput(url)}
-                  className="text-xs bg-white/70 border border-brand-border hover:border-brand-orange text-brand-muted hover:text-brand-ink px-3 py-1.5 rounded-full transition-colors"
+                  type="submit"
+                  disabled={!input.trim() || loading || searching}
+                  className="btn-primary m-2 flex shrink-0 items-center gap-2 whitespace-nowrap"
                 >
-                  {label}
+                  {loading || searching ? (
+                    <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <ArrowUpRight size={16} />
+                  )}
+                  {isUrl(input) ? 'Analiz Et' : 'Ara'}
                 </button>
-              );
-            })}
+              </div>
+            </form>
+
+            {error && <p className="text-red-400 text-sm mt-3">{error}</p>}
+
+            {!searchResults && (
+              <div className="mt-6 flex flex-wrap gap-2">
+                {EXAMPLE_PRODUCTS.map((url, i) => {
+                  const label = ['Trendyol Airfryer', 'HB AirPods Pro', 'Amazon Logitech'][i];
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => setInput(url)}
+                      className="text-xs bg-white/70 border border-brand-border hover:border-brand-orange text-brand-muted hover:text-brand-ink px-3 py-1.5 rounded-full transition-colors"
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        )}
+
+          <img
+            src="/logo.svg.svg"
+            alt=""
+            width={606}
+            height={653}
+            className="h-auto w-40 justify-self-end md:w-full md:max-w-[22rem]"
+          />
+        </div>
 
         {/* Search Results */}
         {searchResults && (

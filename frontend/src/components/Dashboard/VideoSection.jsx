@@ -1,14 +1,19 @@
 import React from 'react';
 import { Video, Image, Loader } from 'lucide-react';
 
-export default function VideoSection({ videoStatus, generatedImageUrl, hasVideoJob, analysisCompleted }) {
+export default function VideoSection({ videoStatus, generatedImageUrl, hasProductImage, hasVideoJob, analysisCompleted }) {
   if (!hasVideoJob && !generatedImageUrl && !videoStatus && !analysisCompleted) return null;
 
-  const videoMessage = videoStatus?.status === 'unavailable'
-    ? 'Video durumu alınamadı. Sayfayı yenileyip tekrar deneyin.'
-    : videoStatus?.status === 'failed' || (!hasVideoJob && analysisCompleted)
-      ? 'Video üretilemedi.'
-      : null;
+  let videoMessage = null;
+  if (videoStatus?.status === 'unavailable') {
+    videoMessage = 'Video durumu alınamadı. Sayfayı yenileyip tekrar deneyin.';
+  } else if (videoStatus?.status === 'failed') {
+    videoMessage = 'Video üretilemedi.';
+  } else if (!hasVideoJob && analysisCompleted) {
+    videoMessage = hasProductImage
+      ? 'Video üretimi başlatılamadı.'
+      : 'Kaynak ürün görseli bulunamadığı için video üretimi başlatılamadı.';
+  }
 
   return (
     <div className="card">
