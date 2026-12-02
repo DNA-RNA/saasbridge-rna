@@ -82,7 +82,8 @@ Authorization: Bearer v245nwzfwkkc99cvug4k3nni1hpivgzk:cb726c762264ce4583f453c9a
 ### fal.ai
 ```js
 // SDK result wrapper: result.data.images[0].url (not result.images[0].url)
-// Video modeli: fal-ai/minimax/video-01-live
+// Video modeli: fal-ai/minimax/video-01-live/image-to-video
+// İlk kare için kaynak ürün görseli image_url alanında gönderilir.
 // Image model: fal-ai/flux/schnell
 fal.config({ credentials: process.env.FAL_KEY });
 ```
@@ -135,12 +136,28 @@ Wiro şu alanları döndürür — frontend'in beklediği JSONB şeması:
 
 - Ana palet: `#FFCCBB`, `#F78D7D`, `#CB9897`, `#9BB9C3`, `#947481`.
 - Logo: `/logo.svg.svg`; favicon: `/favicon.svg`.
-- Pazaryeri marka görselleri: `/brands/trendyol-logo.png` ve `/brands/ikas-logo.png`.
+- Pazaryeri marka görselleri: `/brands/trendyol-logo.png`, `/brands/ikas-logo.png` ve `/brands/amazon.png`.
 - Ortak pazaryeri sunumu için `src/components/MarketplaceBrand.jsx` kullanılmalı; logo/isim sunumunu bileşenlerde tekrar oluşturmayın.
 - Arayüz dili açık zeminli, editoryal ve veri odaklıdır. Gereksiz gradient, emoji, neon parıltı, yoğun pill ve iç içe kart kullanımından kaçının.
 - Her kullanıcı talebinin sonunda bu dosyadaki kalıcı teknik kuralları ve `project_memory.mdf` değişiklik günlüğünü güncelleyin.
 
 ## Son Değişiklikler
+
+### 2026-12-02 — Ürün referanslı video
+
+- MiniMax video isteği image-to-video adresine geçirildi. Kaynak ürün görseli ve sayfa başlığı kullanılıyor. Prompt ürünün görünümünü koruyup hareketi hafif kamera yaklaşmasıyla sınırlıyor.
+
+### 2026-12-02 — Tarayıcı başlığı
+
+- Frontend tarayıcı başlığı `Autoship - make your ship easier1` olarak güncellendi.
+
+### 2026-12-02 — Video oynatma doğrulaması
+
+- Son analiz için fal.ai video sonucunu döndürdü. Kullanıcı videonun analiz ekranında açıldığını doğruladı.
+
+### 2026-12-02 — Amazon logosu
+
+- Amazon görseli ortak `MarketplaceBrand` bileşenine eklendi.
 
 ### 2026-12-02 — Backend açılış hatası
 

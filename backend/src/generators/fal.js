@@ -2,7 +2,7 @@ import { fal } from '@fal-ai/client';
 
 fal.config({ credentials: process.env.FAL_KEY });
 
-const VIDEO_MODEL = 'fal-ai/minimax/video-01-live';
+const VIDEO_MODEL = 'fal-ai/minimax/video-01-live/image-to-video';
 const TERMINAL_VIDEO_ERRORS = new Set([400, 401, 402, 403, 404, 410, 422]);
 
 // Generate a lifestyle/usage scene image from product image
@@ -22,13 +22,21 @@ export async function generateProductImage(_imageUrl, prompt) {
   return result.data?.images?.[0]?.url || result.images?.[0]?.url || null;
 }
 
-export async function startVideoGeneration(imageUrl) {
-  const prompt = 'Smooth product showcase with professional lighting, a slow zoom, and a clean background.';
+export async function startVideoGeneration(imageUrl, productName) {
+  const name = productName?.replace(/\s+/g, ' ').trim().slice(0, 160);
+  const prompt = [
+    'Use the supplied image as the exact first frame and visual reference for the entire clip.',
+    name ? `Product listing title for identification: ${JSON.stringify(name)}.` : '',
+    'Keep the same product, model, shape, materials, colors, markings, and accessories visible in the reference image. The image is authoritative if the listing title differs.',
+    'Keep the product still and in frame. Apply only a gentle, continuous camera push-in.',
+    'No cuts, morphing, substitute products, new objects, or changes to the product or background.',
+  ].filter(Boolean).join(' ');
 
   const { request_id } = await fal.queue.submit(VIDEO_MODEL, {
     input: {
-      first_frame_image: imageUrl,
+      image_url: imageUrl,
       prompt,
+      prompt_optimizer: false,
     },
   });
 

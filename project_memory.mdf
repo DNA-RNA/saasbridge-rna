@@ -2,6 +2,23 @@
 
 Bu dosya kullanıcı talepleri sonrasında yapılan işleri ve devam eden tasarım/teknik kararları kaydeder.
 
+## 2026-12-02 — Tarayıcı başlığı
+
+- `frontend/index.html` içindeki sayfa başlığı `Autoship - make your ship easier1` olarak değiştirildi.
+
+## 2026-12-02 — Ürün referanslı video
+
+- MiniMax'ın metinden video adresi görseli ilk kare olarak kullanmıyordu. Ürün görseli artık image-to-video adresine `image_url` ile gönderiliyor.
+- Kaynak sayfa başlığı prompta bağlam olarak ekleniyor. Prompt görünüm, renk ve aksesuarların korunmasını istiyor ve otomatik prompt düzenleyicisi kapalı.
+
+## 2026-12-02 — Video oynatma doğrulaması
+
+- Son analiz kaydının fal.ai işi tamamlandı ve video sonucu döndü. Kullanıcı videoyu ekranda gördüğünü doğruladı.
+
+## 2026-12-02 — Amazon logosu
+
+- Amazon satırlarında harf rozeti yerine `/brands/amazon.png` gösteriliyor.
+
 ## 2026-12-02 — Backend açılış hatası
 
 - `fal.js` içinde bir arada kalan MiniMax ve LTX durum kodu sözdizimi hatasına yol açıyordu. MiniMax kuyruk akışı korundu ve durum, sonuç ve hata işleme tek blokta birleştirildi.

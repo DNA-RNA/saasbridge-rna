@@ -1,6 +1,7 @@
 import React from 'react';
 
 const BRAND_ASSETS = {
+  amazon: '/brands/amazon.png',
   trendyol: '/brands/trendyol-logo.png',
   ikas: '/brands/ikas-logo.png',
 };

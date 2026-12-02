@@ -69,7 +69,7 @@ async function processAnalysis(id, url) {
   let falVideoRequestId = null;
   if (source.image) {
     try {
-      falVideoRequestId = await startVideoGeneration(source.image);
+      falVideoRequestId = await startVideoGeneration(source.image, source.title);
       await db({ fal_video_request_id: falVideoRequestId });
       console.log(`[fal] Video job started: ${falVideoRequestId}`);
     } catch (err) {
