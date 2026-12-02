@@ -143,6 +143,10 @@ Wiro şu alanları döndürür — frontend'in beklediği JSONB şeması:
 
 ## Son Değişiklikler
 
+### 2026-12-02 — PDF kapak görseli ve video bağlantısı
+
+- PDF kapağı üretilen ürün görselini, yüklenemezse kaynak ürün görselini kullanır. Hazır videolar kapakta tıklanabilir bağlantı olarak yer alır.
+
 ### 2026-12-02 — Header marka adı
 
 - Ana sayfa header alanında logo yanındaki marka adı ve logo alternatif metni `autoship` olarak güncellendi.

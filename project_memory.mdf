@@ -2,6 +2,11 @@
 
 Bu dosya kullanıcı talepleri sonrasında yapılan işleri ve devam eden tasarım/teknik kararları kaydeder.
 
+## 2026-12-02 — PDF kapak görseli ve video bağlantısı
+
+- PDF kapağında üretilen ürün görseli veya kaynak ürün görseli gösterilir. Görsel yüklenemezse rapor indirilebilir.
+- Hazır video adresi analiz kaydından veya ekrandaki video durumundan alınır ve PDF kapağına tıklanabilir bağlantı olarak eklenir.
+
 ## 2026-12-02 — Header marka adı
 
 - Ana sayfa header alanında logo yanındaki `SaasBridge` metni `autoship` olarak güncellendi.
