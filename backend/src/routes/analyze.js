@@ -171,6 +171,21 @@ async function processAnalysis(id, url) {
     }
   }
 
+  // Kaynak sayfada ürün görseli yoksa üretilen AI görselini video için yedek
+  // olarak kullan. Kaynak görselle iş zaten başladıysa ikinci bir iş oluşturma.
+  if (!falVideoRequestId && generatedImageUrl) {
+    try {
+      falVideoRequestId = await startVideoGeneration(generatedImageUrl, p.name || videoProductName);
+      await db({
+        generated_image_url: generatedImageUrl,
+        fal_video_request_id: falVideoRequestId,
+      });
+      console.log(`[fal] Video job started with generated image: ${falVideoRequestId}`);
+    } catch (err) {
+      console.error(`[analysis:${id}] fal video fallback start failed:`, err.status, err.body?.type || err.message);
+    }
+  }
+
   await db({
     status: 'completed',
     generated_image_url: generatedImageUrl,
