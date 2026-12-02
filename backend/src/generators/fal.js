@@ -19,20 +19,15 @@ export async function generateProductImage(_imageUrl, prompt) {
   return result.data?.images?.[0]?.url || result.images?.[0]?.url || null;
 }
 
-// Start async 5-8 second product video — returns request_id immediately
+// Start async product video — stable-video-diffusion generates in ~20-40s vs WAN's 2-3min
 export async function startVideoGeneration(imageUrl, productName) {
-  const prompt = `Smooth cinematic product showcase of ${productName}.
-Professional lighting, slow camera zoom, clean background, e-commerce advertisement style.
-High quality, 5 seconds.`;
-
-  // wan/v2.1/image-to-video: reliable, 5s video, good quality for e-commerce
-  const { request_id } = await fal.queue.submit('fal-ai/wan/v2.1/image-to-video', {
+  const { request_id } = await fal.queue.submit('fal-ai/stable-video-diffusion', {
     input: {
       image_url: imageUrl,
-      prompt,
-      num_frames: 81,     // ~5 seconds at 16fps
-      guidance_scale: 5.0,
-      num_inference_steps: 20,
+      motion_bucket_id: 127,
+      cond_aug: 0.02,
+      fps: 7,
+      num_frames: 25,     // ~3.5 seconds at 7fps, fast generation
     },
   });
 
@@ -40,13 +35,13 @@ High quality, 5 seconds.`;
 }
 
 export async function checkVideoStatus(requestId) {
-  const status = await fal.queue.status('fal-ai/wan/v2.1/image-to-video', {
+  const status = await fal.queue.status('fal-ai/stable-video-diffusion', {
     requestId,
     logs: false,
   });
 
   if (status.status === 'COMPLETED') {
-    const result = await fal.queue.result('fal-ai/wan/v2.1/image-to-video', {
+    const result = await fal.queue.result('fal-ai/stable-video-diffusion', {
       requestId,
     });
     return {

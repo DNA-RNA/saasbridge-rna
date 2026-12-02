@@ -9,7 +9,6 @@ import ProductInfo from '../components/Dashboard/ProductInfo';
 import CompetitorTable from '../components/Dashboard/CompetitorTable';
 import CustomerSignals from '../components/Dashboard/CustomerSignals';
 import ContentSection from '../components/Dashboard/ContentSection';
-import MarketplaceAction from '../components/Dashboard/MarketplaceAction';
 import VideoSection from '../components/Dashboard/VideoSection';
 import PazarKarti from '../components/Dashboard/PazarKarti';
 
@@ -161,10 +160,6 @@ export default function Analysis() {
               hasVideoJob={!!analysis.fal_video_request_id}
             />
 
-            {/* Marketplace action */}
-            {analysis.status === 'completed' && (
-              <MarketplaceAction analysis={analysis} />
-            )}
           </div>
         )}
       </main>

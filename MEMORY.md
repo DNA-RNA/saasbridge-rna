@@ -5,11 +5,9 @@
 
 ## Proje Özeti
 
-**SaasBridge** — Bir ürün linki veya anahtar kelime alan, o ürünün webdeki fiyat/stok/müşteri sinyallerini **canlı** toplayıp satışa hazır içerik üreten AI ajan platformu.
+**SaasBridge** — Bir ürün linki alan, o ürünün webdeki fiyat/stok/müşteri sinyallerini **canlı** toplayıp satışa hazır içerik üreten AI ajan platformu.
 
-Hedef kullanıcı: Pazaryerinde (Trendyol, HB, Amazon TR) aktif mağazası olan ya da açmak isteyen satıcılar.
-
-Referans: [satisanaliz.com](https://satisanaliz.com) — benzer konsept, bizimki daha kapsamlı + AI içerik üretimi.
+Hedef kullanıcı: Pazaryerinde (Trendyol, HB, Amazon TR, N11, Pazarama) aktif mağazası olan ya da açmak isteyen satıcılar.
 
 ---
 
@@ -17,11 +15,11 @@ Referans: [satisanaliz.com](https://satisanaliz.com) — benzer konsept, bizimki
 
 | Katman | Teknoloji |
 |--------|-----------|
-| Backend | Node.js + Express |
+| Backend | Node.js 22 + Express (ESM) |
 | DB | Supabase (PostgreSQL) |
 | Frontend | React + Vite + Tailwind CSS |
 | Deploy | Vercel (monorepo) |
-| Agent | Wiro AI |
+| Agent | Wiro AI (llm.wiro.ai) |
 | Scraping | Scrape.do |
 | Görsel/Video | fal.ai |
 
@@ -30,37 +28,45 @@ Referans: [satisanaliz.com](https://satisanaliz.com) — benzer konsept, bizimki
 ## Sponsor API Rolleri (ZORUNLU — Demo'da hepsi aktif olmalı)
 
 ### 🤖 Wiro AI
-- **Rol:** Ana ajan orkestrasyonu. Ürün analizi, piyasa konumlandırma, satış içeriği üretimi.
-- **Endpoint:** `https://api.wiro.ai/v1/agent/run` (veya güncel docs'a göre)
-- **Env:** `WIRO_API_KEY`
+- **Rol:** Ham HTML alır, TÜM veriyi çıkarır + pazar analizi + satış içeriği üretir. Cheerio YOK.
+- **Endpoint:** `POST https://llm.wiro.ai/v1/chat/completions` (OpenAI-uyumlu)
+- **Auth:** `Bearer KEY:SECRET` (key:secret birleşik format)
+- **Model:** `deepseek/v4-1-flash` (`response_format: { type: 'json_object' }`)
+- **Env:** `WIRO_API_KEY`, `WIRO_API_SECRET`, `WIRO_BASE_URL=https://llm.wiro.ai`, `WIRO_MODEL=deepseek/v4-1-flash`
 - **Dosya:** `backend/src/agents/wiro.js`
+- **ÖNEMLİ:** `api.wiro.ai` değil `llm.wiro.ai` — fark önemli!
 
 ### 🕷 Scrape.do
-- **Rol:** En az 2 kaynaktan canlı fiyat/stok/yorum çekimi. Önbellek yok — her analiz fresh scrape.
-- **Endpoint:** `https://api.scrape.do/`
+- **Rol:** En az 2 kaynaktan canlı HTML çekimi. Parse etme — ham HTML Wiro'ya gidiyor.
+- **Endpoint:** `GET https://api.scrape.do/`
+- **Params:** `token`, `url`, `render=true`, `geoCode=TR`, **`super=true`** (ZORUNLU — HB/TY bloklar)
 - **Env:** `SCRAPEDO_TOKEN`
 - **Dosya:** `backend/src/scrapers/scrapedo.js`
+- **ÖNEMLİ:** `super=true` olmadan HB ve TY 502 döner!
 
 ### 🎨 fal.ai
-- **Rol:** Ürün görseli enhance + tanıtım videosu üretimi.
-- **Env:** `FAL_KEY`
+- **Rol:** AI ürün görseli (`flux/schnell`) + tanıtım videosu (`stable-video-diffusion`)
+- **SDK:** `@fal-ai/client` v1.11 — sonuç `result.data.images[0].url` şeklinde (`.data` wrapper)
+- **Env:** `FAL_KEY=key_id:key_secret`
 - **Dosya:** `backend/src/generators/fal.js`
-- **ÖNEMLİ:** Video üretimi 2-3 dk sürer. Demo başlar başlamaz başlatılmalı.
+- **Video model:** `fal-ai/stable-video-diffusion` (SVD) — WAN'dan çok daha hızlı (~30-60s)
+- **ÖNEMLİ:** Video job hemen başlatılmalı (og:image alındıktan sonra, Wiro'dan önce)
 
 ---
 
 ## Ana Akış
 
 ```
-Kullanıcı input (link | keyword)
-  → Backend /api/analyze
-    → [Paralel]
-      ├── Scrape.do: kaynak sayfa scrape (fiyat/stok/resim/yorumlar)
-      ├── Scrape.do: rakip marketplace'de aynı ürün arama + fiyat
-      ├── fal.ai: ürün görseli → video (uzun sürer, hemen başlat)
-    → Wiro AI: toplanan veriyi analiz et → içgörü + satış skoru + ürün açıklaması
-  → Supabase: kaydet
-  → Frontend: polling ile canlı güncelle
+Kullanıcı input (link)
+  → Backend /api/analyze (async)
+    1. Scrape.do: kaynak sayfa HTML + og:image (super=true)
+    2. fal.ai: startVideoGeneration() — hemen başlat, beklemeden devam
+    3. Scrape.do: 2 rakip marketplace arama sayfası HTML
+    4. Wiro AI: ham HTML'leri ver → JSON çıktı (fiyat/stok/analiz/içerik/imagePrompt)
+    5. Supabase: ara durum kaydet (status: generating)
+    6. fal.ai: generateProductImage() — Wiro'nun imagePrompt'uyla
+    7. Supabase: final kaydet (status: completed)
+  → Frontend: her 2sn polling → dashboard canlı güncelle
 ```
 
 ---
@@ -69,64 +75,99 @@ Kullanıcı input (link | keyword)
 
 ```
 saasbridge/
-├── MEMORY.md                    ← Bu dosya
+├── MEMORY.md                    ← Bu dosya (her geliştiricinin Claude'u okur)
+├── AGENTS.md                    ← Teknik kurulum + API detayları
 ├── backend/
 │   ├── src/
-│   │   ├── routes/              ← Express route'ları
-│   │   ├── agents/wiro.js       ← Wiro entegrasyonu
-│   │   ├── scrapers/            ← Scrape.do + parser'lar
-│   │   ├── generators/fal.js    ← fal.ai entegrasyonu
+│   │   ├── routes/analyze.js    ← Ana akış (processAnalysis fonksiyonu)
+│   │   ├── agents/wiro.js       ← Wiro entegrasyonu + preparePageText()
+│   │   ├── scrapers/scrapedo.js ← Scrape.do (super=true, detectMarketplace)
+│   │   ├── generators/fal.js    ← fal.ai image + video
 │   │   └── supabase/client.js   ← DB client
-│   ├── .env.example
+│   ├── .env                     ← Tüm key'ler (repoda var, dikkatli ol)
 │   └── package.json
 ├── frontend/
 │   ├── src/
-│   │   ├── components/          ← UI bileşenleri
-│   │   ├── pages/               ← Home, Analysis
-│   │   ├── hooks/               ← useAnalysis, usePolling
-│   │   └── lib/                 ← api.js, pdf.js
-│   └── package.json
+│   │   ├── pages/
+│   │   │   ├── Home.jsx         ← URL input + geçmiş analizler
+│   │   │   └── Analysis.jsx     ← Polling dashboard
+│   │   ├── components/Dashboard/
+│   │   │   ├── ScoreCard.jsx    ← Satış skoru + 3 eksen breakdown
+│   │   │   ├── ProductInfo.jsx  ← Fiyat, stok, puan
+│   │   │   ├── PazarKarti.jsx   ← Fiyat aralığı bar + tüm marketplace fiyatları
+│   │   │   ├── CompetitorTable.jsx ← Rakip fiyat tablosu
+│   │   │   ├── CustomerSignals.jsx ← topPraises/topComplaints/frequentQuestions + kaynak linkleri
+│   │   │   ├── ContentSection.jsx  ← Satış kiti (başlık/açıklama/özellikler/FAQ)
+│   │   │   └── VideoSection.jsx    ← fal.ai görsel + video
+│   │   └── lib/
+│   │       ├── api.js           ← Backend API çağrıları
+│   │       └── pdf.js           ← html2canvas + jsPDF export
+│   └── .env                     ← VITE_API_URL=http://localhost:3001
+├── supabase/
+│   └── migrations/              ← DB migration dosyaları
 └── vercel.json                  ← Monorepo deploy config
 ```
 
 ---
 
-## Supabase Tabloları
+## Supabase Tablosu: `analyses`
 
-- **`analyses`** — Ana analiz kayıtları (status, scores, competitor_data, generated_content)
-- **`users`** — Kullanıcı tercihleri (marketplace tipi, mağaza durumu)
+Ana sütunlar:
+- `id` (uuid), `status` (pending→scraping→analyzing→generating→completed|error)
+- `query`, `query_type`, `source_url`, `source_marketplace`
+- `product_name`, `product_image`, `generated_image_url`, `fal_video_request_id`
+- `current_price`, `original_price`, `discount_percent`, `stock_status`
+- `rating`, `review_count`, `sales_count`, `favorite_count`
+- `sell_score`, `sell_recommendation`, `score_breakdown` (JSONB)
+- `competitor_data` (JSONB array)
+- `ai_analysis` (JSONB: `{marketPosition, priceRange: {min,max,sourcePrice,position}, sourceUrls}`)
+- `customer_signals` (JSONB: `{topPraises: [{feature, sourceUrl}], topComplaints: [{issue, sourceUrl}], frequentQuestions: [{question, answer}]}`)
+- `generated_content` (JSONB: `{optimizedTitle, shortDescription, keyFeatures, faqAnswer, pricingAdvice, competitorAdvantage}`)
 
-Schema dosyası: `backend/supabase-schema.sql`
+Schema: `backend/supabase-schema.sql`  
+**NOT:** `gen_random_uuid()` kullan, `uuid_generate_v4()` ÇALIŞMAZ.
 
 ---
 
-## Demo Kriterleri (Hackathon)
+## Desteklenen Marketplaceler
 
-- Sahnede rastgele seçilen ürün linkleri test edilir (aşağıdaki 9 ürün)
-- 3 dakika süre — video üretimini **hemen** başlat
-- Canlı progress göster ekranda
+`detectMarketplace()` ve renk haritası şunları tanır:
+`trendyol`, `hepsiburada`, `amazon`, `n11`, `pazarama`, `pttavm`, `mediamarkt`, `toyzz`, `petlebi`, `arzum`, `kitapyurdu`, `decathlon`, `vatan`
+
+Rakip arama hedefleri: trendyol, hepsiburada, amazon, n11, pazarama (kaynak hariç 2 tanesi alınır)
+
+---
+
+## Demo Kriterleri (Hackathon — BTM Istanbul, 2 Aralık 2026)
+
+- Sahnede rastgele ürün linkleri test edilir
+- 3 dakika süre — video üretimini **hemen** başlat (og:image gelince)
+- Canlı progress göster: pending→scraping→analyzing→generating→completed
 - Kayıtlı/mock data yasak — her şey fresh scrape
 
-### Test Ürünleri
-1. Apple AirPods Pro 2 — Hepsiburada
-2. Philips Airfryer XXL HD9650/90 — Trendyol
-3. La Roche-Posay SPF50+ — Trendyol
-4. LEGO Classic 10698 — Toyzz Shop
-5. Logitech MX Master 3S — Amazon.com.tr
-6. Arzum Okka Minio — arzum.com.tr
-7. Royal Canin Sterilised 37 2kg — Petlebi
-8. Sony DualSense PS5 — MediaMarkt
-9. Stanley Classic Termos 1L — Hepsiburada
+### Test Ürünleri (öncelikli)
+1. Stanley Classic Termos 1L — Hepsiburada ✅ TEST EDİLDİ, ÇALIŞIYOR
+2. Philips Airfryer XXL HD9270/70 — Trendyol ✅ TEST EDİLDİ
+3. Apple AirPods Pro 2 — Hepsiburada
+4. La Roche-Posay SPF50+ — Trendyol
+5. LEGO Classic 10698 — Toyzz Shop
+6. Logitech MX Master 3S — Amazon.com.tr
+7. Arzum Okka Minio — arzum.com.tr
+8. Royal Canin Sterilised 37 2kg — Petlebi
+9. Sony DualSense PS5 — MediaMarkt
 
 ---
 
-## Geliştirici Notları
+## Bilinen Sorunlar & Çözümleri
 
-- Backend portu: `3001`
-- Frontend portu: `5173` (dev)
-- API base URL env: `VITE_API_URL=http://localhost:3001`
-- PDF export: `jspdf` + `html2canvas`
-- Marketplace action: TY aktif mağaza varsa listing gönder; yoksa adım adım rehber göster
+| Sorun | Çözüm |
+|-------|-------|
+| Scrape.do 502 on HB/TY | `super=true` param ekle |
+| Fiyat null | Ham HTML'de `"price":"VALUE"` regex ile tüm HTML taranıyor (3000 char limit yoktu) |
+| fal image null | SDK result `result.data.images[0].url` — `.data` wrapper var |
+| Video 2-3 dk | WAN model → SVD (`stable-video-diffusion`) geçildi, ~30-60s |
+| Competitor 1 | `super=true` ile artık 2 competitor çekiliyor |
+| Wiro price=null | `preparePageText()` raw HTML üzerinde price regex çalıştırıyor |
 
 ---
 
