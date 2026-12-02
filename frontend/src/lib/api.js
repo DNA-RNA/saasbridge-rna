@@ -25,8 +25,5 @@ export const getMarketplaceGuide = (marketplace) =>
 export const sendToTrendyol = (payload) =>
   api.post('/marketplace/send-to-trendyol', payload).then(r => r.data);
 
-export const searchIkasProducts = (q) =>
-  api.get('/marketplace/ikas-products', { params: { q } }).then(r => r.data);
-
 export const pushToIkas = (payload) =>
   api.post('/marketplace/push-to-ikas', payload).then(r => r.data);
