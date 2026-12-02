@@ -82,7 +82,7 @@ Authorization: Bearer v245nwzfwkkc99cvug4k3nni1hpivgzk:cb726c762264ce4583f453c9a
 ### fal.ai
 ```js
 // SDK result wrapper: result.data.images[0].url (not result.images[0].url)
-// Video modeli: fal-ai/ltx-2.3/image-to-video/fast (6 saniyelik, sessiz klip)
+// Video modeli: fal-ai/minimax/video-01-live
 // Image model: fal-ai/flux/schnell
 fal.config({ credentials: process.env.FAL_KEY });
 ```
@@ -141,6 +141,10 @@ Wiro şu alanları döndürür — frontend'in beklediği JSONB şeması:
 - Her kullanıcı talebinin sonunda bu dosyadaki kalıcı teknik kuralları ve `project_memory.mdf` değişiklik günlüğünü güncelleyin.
 
 ## Son Değişiklikler
+
+### 2026-12-02 — Backend açılış hatası
+
+- `fal.js` içindeki birleşmiş iki video durum akışı tek bir `try/catch` bloğunda toplandı. Kuyruk işlemlerinde güncel MiniMax model adresi ortak kullanılıyor.
 
 ### 2026-12-02 — fal.ai video sonucu
 

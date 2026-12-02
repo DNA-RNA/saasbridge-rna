@@ -2,6 +2,10 @@
 
 Bu dosya kullanıcı talepleri sonrasında yapılan işleri ve devam eden tasarım/teknik kararları kaydeder.
 
+## 2026-12-02 — Backend açılış hatası
+
+- `fal.js` içinde bir arada kalan MiniMax ve LTX durum kodu sözdizimi hatasına yol açıyordu. MiniMax kuyruk akışı korundu ve durum, sonuç ve hata işleme tek blokta birleştirildi.
+
 ## 2026-12-02 — fal.ai video sonucu
 
 - Eski bir video işi kuyrukta tamamlanmış görünüyordu ama sonuç isteği `403 endpoint_not_priced` döndürüyordu. Yeni işler `fal-ai/ltx-2.3/image-to-video/fast` ile 6 saniyelik sessiz klip ister.
