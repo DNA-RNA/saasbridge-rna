@@ -1,8 +1,14 @@
 import React from 'react';
 import { Video, Image, Loader } from 'lucide-react';
 
-export default function VideoSection({ videoStatus, generatedImageUrl, hasVideoJob }) {
-  if (!hasVideoJob && !generatedImageUrl) return null;
+export default function VideoSection({ videoStatus, generatedImageUrl, hasVideoJob, analysisCompleted }) {
+  if (!hasVideoJob && !generatedImageUrl && !videoStatus && !analysisCompleted) return null;
+
+  const videoMessage = videoStatus?.status === 'unavailable'
+    ? 'Video durumu alınamadı. Sayfayı yenileyip tekrar deneyin.'
+    : videoStatus?.status === 'failed' || (!hasVideoJob && analysisCompleted)
+      ? 'Video üretilemedi.'
+      : null;
 
   return (
     <div className="card">
@@ -23,8 +29,8 @@ export default function VideoSection({ videoStatus, generatedImageUrl, hasVideoJ
           ) : (
             <div className="w-full h-48 bg-brand-border rounded-xl flex items-center justify-center">
               <div className="text-center text-brand-muted">
-                <Loader size={24} className="animate-spin mx-auto mb-2" />
-                <p className="text-xs">Görsel üretiliyor...</p>
+                {!analysisCompleted && <Loader size={24} className="animate-spin mx-auto mb-2" />}
+                <p className="text-xs">{analysisCompleted ? 'Görsel üretilemedi.' : 'Görsel üretiliyor...'}</p>
               </div>
             </div>
           )}
@@ -46,9 +52,9 @@ export default function VideoSection({ videoStatus, generatedImageUrl, hasVideoJ
               muted
               className="w-full rounded-xl"
             />
-          ) : videoStatus?.status === 'failed' ? (
+          ) : videoMessage ? (
             <div className="w-full h-48 bg-red-500/10 border border-red-500/30 rounded-xl flex items-center justify-center">
-              <p className="text-red-400 text-sm">Video üretilemedi</p>
+              <p className="text-red-700 text-sm text-center px-4">{videoMessage}</p>
             </div>
           ) : (
             <div className="w-full h-48 bg-brand-border rounded-xl flex items-center justify-center">
@@ -60,7 +66,7 @@ export default function VideoSection({ videoStatus, generatedImageUrl, hasVideoJ
                   </div>
                 </div>
                 <p className="text-xs font-medium">Video üretiliyor</p>
-                <p className="text-xs mt-1 opacity-60">~2-3 dakika</p>
+                <p className="text-xs mt-1">Video uzunluğu: 6 saniye</p>
               </div>
             </div>
           )}

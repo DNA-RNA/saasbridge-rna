@@ -61,7 +61,7 @@ export default function ProductInfo({ analysis }) {
           {/* Price */}
           <div className="flex items-center gap-3 mb-3">
             {analysis.current_price && (
-              <span className="text-2xl font-black text-brand-orange">
+              <span className="text-2xl font-black text-brand-ink">
                 {analysis.current_price.toLocaleString('tr-TR')} TL
               </span>
             )}
@@ -82,7 +82,7 @@ export default function ProductInfo({ analysis }) {
             {analysis.rating && (
               <div className="flex items-center gap-1 text-brand-muted">
                 <Star size={14} className="text-yellow-400 fill-yellow-400" />
-                <span className="font-medium text-white">{analysis.rating.toFixed(1)}</span>
+                <span className="font-medium text-brand-ink">{analysis.rating.toFixed(1)}</span>
                 {analysis.review_count && (
                   <span>({analysis.review_count.toLocaleString('tr-TR')} yorum)</span>
                 )}

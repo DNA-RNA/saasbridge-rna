@@ -1,18 +1,6 @@
 import React from 'react';
 import { ExternalLink, TrendingUp, TrendingDown, Minus } from 'lucide-react';
-
-const MP_COLORS = {
-  trendyol: '#F27A1A',
-  hepsiburada: '#FF6000',
-  amazon: '#FF9900',
-  n11: '#6DC04B',
-  pazarama: '#5B3F9E',
-  pttavm: '#CC0000',
-  mediamarkt: '#FF0000',
-  toyzz: '#8B5CF6',
-  petlebi: '#10B981',
-  arzum: '#EC4899',
-};
+import MarketplaceBrand from '../MarketplaceBrand';
 
 export default function CompetitorTable({ competitors, currentPrice, currentMarketplace, loading }) {
   if (loading) {
@@ -56,17 +44,13 @@ export default function CompetitorTable({ competitors, currentPrice, currentMark
                 <tr key={i} className="hover:bg-white/2 transition-colors">
                   <td className="py-3">
                     <div className="flex items-center gap-2">
-                      <div
-                        className="w-2 h-2 rounded-full flex-shrink-0"
-                        style={{ backgroundColor: MP_COLORS[c.marketplace] || '#888' }}
-                      />
-                      <span className="capitalize text-brand-muted">{c.marketplace}</span>
+                      <MarketplaceBrand marketplace={c.marketplace} compact />
                     </div>
                   </td>
                   <td className="py-3 max-w-xs">
-                    <span className="line-clamp-1 text-white">{c.name}</span>
+                    <span className="line-clamp-1 text-brand-ink">{c.name}</span>
                   </td>
-                  <td className="py-3 text-right font-semibold text-white">
+                  <td className="py-3 text-right font-semibold text-brand-ink">
                     {c.price ? `${c.price.toLocaleString('tr-TR')} TL` : '—'}
                   </td>
                   <td className="py-3 text-right">

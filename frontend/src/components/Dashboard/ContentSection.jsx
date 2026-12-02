@@ -11,7 +11,7 @@ function CopyButton({ text }) {
   return (
     <button
       onClick={copy}
-      className="p-1.5 rounded-lg hover:bg-brand-border transition-colors text-brand-muted hover:text-white"
+      className="p-1.5 rounded-lg hover:bg-brand-border transition-colors text-brand-muted hover:text-brand-ink"
       title="Kopyala"
     >
       {copied ? <Check size={14} className="text-green-400" /> : <Copy size={14} />}
@@ -46,7 +46,7 @@ export default function ContentSection({ content }) {
               <span className="text-xs text-brand-muted font-medium uppercase tracking-wide">Ürün Başlığı</span>
               <CopyButton text={optimizedTitle} />
             </div>
-            <p className="font-semibold text-white">{optimizedTitle}</p>
+            <p className="font-semibold text-brand-ink">{optimizedTitle}</p>
           </div>
         )}
 
@@ -61,7 +61,7 @@ export default function ContentSection({ content }) {
               {keyFeatures.map((f, i) => (
                 <div key={i} className="flex items-start gap-2 bg-brand-surface rounded-lg p-3 border border-brand-border">
                   <span className="text-brand-orange font-bold text-sm flex-shrink-0">{i + 1}.</span>
-                  <span className="text-sm text-white">{f}</span>
+                  <span className="text-sm text-brand-ink">{f}</span>
                 </div>
               ))}
             </div>
@@ -86,7 +86,7 @@ export default function ContentSection({ content }) {
               <span className="text-xs text-brand-orange font-medium uppercase tracking-wide">En Sık Sorulan Soruya Cevap</span>
               <CopyButton text={faqAnswer} />
             </div>
-            <p className="text-sm text-white leading-relaxed">{faqAnswer}</p>
+            <p className="text-sm text-brand-ink leading-relaxed">{faqAnswer}</p>
           </div>
         )}
 
@@ -96,13 +96,13 @@ export default function ContentSection({ content }) {
             {pricingAdvice && (
               <div className="bg-brand-dark rounded-xl p-4 border border-brand-border">
                 <span className="text-xs text-brand-muted font-medium block mb-2 uppercase tracking-wide">Fiyatlandırma Tavsiyesi</span>
-                <p className="text-sm text-white">{pricingAdvice}</p>
+                <p className="text-sm text-brand-ink">{pricingAdvice}</p>
               </div>
             )}
             {competitorAdvantage && (
               <div className="bg-brand-dark rounded-xl p-4 border border-brand-border">
                 <span className="text-xs text-brand-muted font-medium block mb-2 uppercase tracking-wide">Rakiplerden Nasıl Ayrışmalı</span>
-                <p className="text-sm text-white">{competitorAdvantage}</p>
+                <p className="text-sm text-brand-ink">{competitorAdvantage}</p>
               </div>
             )}
           </div>

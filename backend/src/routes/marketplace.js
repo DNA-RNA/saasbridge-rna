@@ -3,6 +3,18 @@ import express from 'express';
 const router = express.Router();
 
 const MARKETPLACE_GUIDES = {
+  ikas: {
+    name: 'ikas',
+    steps: [
+      { step: 1, title: 'Mağazanı oluştur', description: 'ikas üzerinden e-ticaret mağazanı oluştur.', url: 'https://ikas.com/tr' },
+      { step: 2, title: 'Markanı düzenle', description: 'Tema, alan adı ve temel mağaza ayarlarını tamamla.' },
+      { step: 3, title: 'Ürünü ekle', description: 'Hazırlanan başlık, açıklama, görsel ve fiyat bilgisini ürün kartına taşı.' },
+      { step: 4, title: 'Ödeme ve kargoyu bağla', description: 'Ödeme yöntemlerini ve kargo seçeneklerini aktif et.' },
+      { step: 5, title: 'Yayına al', description: 'Mağazanı kontrol et ve satışa aç.' },
+    ],
+    commission: 'Seçilen pakete göre',
+    setupTime: 'Aynı gün',
+  },
   trendyol: {
     name: 'Trendyol',
     steps: [

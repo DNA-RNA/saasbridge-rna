@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Store, ExternalLink, ChevronRight, CheckCircle } from 'lucide-react';
+import { Store, ExternalLink, CheckCircle } from 'lucide-react';
 import { sendToTrendyol, getMarketplaceGuide } from '../../lib/api';
+import MarketplaceBrand from '../MarketplaceBrand';
 
 const MARKETPLACES = [
-  { id: 'trendyol', name: 'Trendyol', color: '#F27A1A', logo: '🛍' },
-  { id: 'hepsiburada', name: 'Hepsiburada', color: '#FF6000', logo: '🛒' },
-  { id: 'amazon', name: 'Amazon.com.tr', color: '#FF9900', logo: '📦' },
+  { id: 'trendyol', name: 'Trendyol' },
+  { id: 'ikas', name: 'ikas' },
 ];
 
 export default function MarketplaceAction({ analysis }) {
@@ -91,15 +91,17 @@ export default function MarketplaceAction({ analysis }) {
               Değiştir
             </button>
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {MARKETPLACES.map((mp) => (
               <button
                 key={mp.id}
                 onClick={() => handleMarketplaceSelect(mp.id)}
-                className="card hover:border-brand-orange/60 transition-colors text-center py-4"
+                className="border border-brand-border hover:border-brand-orange bg-white transition-colors rounded-2xl p-4 text-left"
               >
-                <div className="text-2xl mb-2">{mp.logo}</div>
-                <div className="text-sm font-medium">{mp.name}</div>
+                <MarketplaceBrand marketplace={mp.id} />
+                <div className="text-xs text-brand-muted mt-3">
+                  {mp.id === 'trendyol' ? 'Pazaryerinde ürün listele' : 'Kendi e-ticaret siteni kur'}
+                </div>
               </button>
             ))}
           </div>
@@ -151,7 +153,7 @@ export default function MarketplaceAction({ analysis }) {
               Geri
             </button>
           </div>
-          <div className="card bg-brand-dark text-center py-6">
+          <div className="bg-brand-surface border border-brand-border rounded-2xl text-center py-6 px-4">
             <p className="text-brand-muted text-sm">
               {MARKETPLACES.find(m => m.id === selectedMarketplace)?.name} entegrasyonu yakında geliyor.
             </p>

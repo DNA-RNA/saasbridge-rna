@@ -1,0 +1,41 @@
+# SaasBridge Project Memory
+
+Bu dosya kullanıcı talepleri sonrasında yapılan işleri ve devam eden tasarım/teknik kararları kaydeder.
+
+## 2026-12-02 — fal.ai video sonucu
+
+- Eski bir video işi kuyrukta tamamlanmış görünüyordu ama sonuç isteği `403 endpoint_not_priced` döndürüyordu. Yeni işler `fal-ai/ltx-2.3/image-to-video/fast` ile 6 saniyelik sessiz klip ister.
+- Kalıcı sağlayıcı hataları ve eksik video URL'leri son durum olarak ele alınır. Analiz ekranı kayıtlı videoyu doğrudan oynatır, başlatılamayan veya başarısız işleri bildirir ve bekleme alanında klip uzunluğunu açıkça yazar.
+- Canlı fal.ai testinde örnek görselden video 33 saniyede alındı. MP4 adresi HTTP 200 döndürdü. Eski 403 yanıtının arayüze başarısız durum olarak aktarıldığı ve frontend derlemesi doğrulandı.
+
+## 2026-12-02 — Video bekleme metni
+
+- Video üretimi bekleme ekranındaki süre tahmini 5–8 saniye olarak güncellendi.
+- Backend isteği kontrol edildi. `fal-ai/stable-video-diffusion` için 25 kare ve 7 fps isteniyor, bu da yaklaşık 3,6 saniyelik oynatma süresine karşılık geliyor.
+
+## 2026-12-02 — Frontend görsel sistem yenilemesi
+
+### Yapılanlar
+
+- Frontend koyu temadan açık, pastel ve editoryal bir görsel dile geçirildi.
+- Renk sistemi `#FFCCBB`, `#F78D7D`, `#CB9897`, `#9BB9C3`, `#947481` üzerine kuruldu.
+- Yeni logo header alanlarında, yeni favicon `index.html` içinde kullanılıyor.
+- Ana sayfa hero, arama kutusu ve özellik anlatımı yeniden tasarlandı; emoji ve yoğun kart görünümü kaldırıldı.
+- Analiz ekranındaki trafik ışığı sade bir 100 üzerinden skor sunumuyla değiştirildi.
+- `MarketplaceBrand.jsx` eklendi. Trendyol ve ikas için gerçek marka görselleri; diğer pazarlar için tipografik fallback kullanılıyor.
+- Trendyol/ikas logoları pazar kartı, rakip tablosu, arama sonuçları ve pazara çıkış alanına bağlandı.
+- `MarketplaceAction` tamamlanan analizlerde tekrar render ediliyor.
+- Backend'e ikas mağaza açma rehberi eklendi.
+- Desktop ve 390px mobil görünüm kontrol edildi; mobil başlık ve header sıkışması düzeltildi.
+
+### Kalıcı kararlar
+
+- Yeni UI parçaları mevcut açık tema ve pastel paletle uyumlu olmalı.
+- Logo/pazaryeri görselleri doğrudan tekrar edilmek yerine ortak marka bileşeni üzerinden kullanılmalı.
+- “AI slop” hissi veren emoji, neon glow, aşırı gradient, gereksiz pill ve iç içe kartlardan kaçınılmalı.
+- Her yeni kullanıcı talebi tamamlandığında `AGENTS.md` ve bu dosya güncellenmeli.
+
+### Doğrulama
+
+- `frontend/npm run build` başarılı.
+- Vite yalnızca mevcut büyük bundle uyarısını verdi; derleme hatası yok.

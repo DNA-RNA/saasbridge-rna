@@ -11,6 +11,7 @@ import CustomerSignals from '../components/Dashboard/CustomerSignals';
 import ContentSection from '../components/Dashboard/ContentSection';
 import VideoSection from '../components/Dashboard/VideoSection';
 import PazarKarti from '../components/Dashboard/PazarKarti';
+import MarketplaceAction from '../components/Dashboard/MarketplaceAction';
 
 const TERMINAL = new Set(['completed', 'error']);
 
@@ -20,6 +21,8 @@ export default function Analysis() {
   const [analysis, setAnalysis] = useState(null);
   const [videoStatus, setVideoStatus] = useState(null);
   const [exporting, setExporting] = useState(false);
+  const videoRequestId = analysis?.id === id ? analysis.fal_video_request_id : null;
+  const savedVideoUrl = analysis?.id === id ? analysis.generated_video_url : null;
 
   useEffect(() => {
     if (!id) return;
@@ -45,22 +48,41 @@ export default function Analysis() {
   }, [id]);
 
   useEffect(() => {
-    if (!analysis?.fal_video_request_id) return;
-    if (videoStatus?.status === 'completed' || videoStatus?.status === 'failed') return;
+    if (!videoRequestId || savedVideoUrl) return;
+
+    let cancelled = false;
+    let timer;
+    let failures = 0;
 
     const pollVideo = async () => {
       try {
-        const vs = await getVideoStatus(id);
-        setVideoStatus(vs);
+        const result = await getVideoStatus(id);
+        if (cancelled) return;
+        failures = 0;
+        setVideoStatus({ ...result, requestId: videoRequestId });
+        if (result.status === 'completed' || result.status === 'failed') return;
       } catch (err) {
+        if (cancelled) return;
         console.error('Video poll error:', err);
+        failures += 1;
+        if (failures >= 3) {
+          setVideoStatus({ status: 'unavailable', requestId: videoRequestId });
+          return;
+        }
       }
+      timer = setTimeout(pollVideo, 5000);
     };
 
     pollVideo();
-    const interval = setInterval(pollVideo, 5000);
-    return () => clearInterval(interval);
-  }, [id, analysis?.fal_video_request_id, videoStatus?.status]);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [id, videoRequestId, savedVideoUrl]);
+
+  const displayedVideoStatus = savedVideoUrl
+    ? { status: 'completed', videoUrl: savedVideoUrl }
+    : videoStatus?.requestId === videoRequestId ? videoStatus : null;
 
   const handleExportPDF = async () => {
     setExporting(true);
@@ -71,20 +93,23 @@ export default function Analysis() {
   const isLoading = !analysis || !TERMINAL.has(analysis.status);
 
   return (
-    <div className="min-h-screen bg-brand-dark">
+    <div className="min-h-screen">
       {/* Header */}
-      <header className="border-b border-brand-border sticky top-0 z-10 bg-brand-dark/95 backdrop-blur">
+      <header className="border-b border-brand-border sticky top-0 z-10 bg-white/80 backdrop-blur-xl">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
           <button
             onClick={() => navigate('/')}
-            className="flex items-center gap-2 text-brand-muted hover:text-white transition-colors"
+            className="flex items-center gap-2 text-brand-muted hover:text-brand-ink transition-colors"
           >
             <ArrowLeft size={18} />
             <span className="text-sm">Geri</span>
           </button>
 
-          <div className="text-sm font-medium truncate max-w-md text-center">
-            {analysis?.product_name || analysis?.query || 'Analiz ediliyor...'}
+          <div className="flex items-center gap-2 min-w-0 px-3">
+            <img src="/logo.svg.svg" alt="" className="h-8 w-8 object-contain hidden sm:block" />
+            <div className="text-sm font-semibold truncate max-w-md text-center text-brand-ink">
+              {analysis?.product_name || analysis?.query || 'Analiz ediliyor...'}
+            </div>
           </div>
 
           {analysis?.status === 'completed' && (
@@ -153,11 +178,16 @@ export default function Analysis() {
               <ContentSection content={analysis.generated_content} />
             )}
 
+            {analysis.status === 'completed' && (
+              <MarketplaceAction analysis={analysis} />
+            )}
+
             {/* fal.ai media — image + video */}
             <VideoSection
-              videoStatus={videoStatus}
+              videoStatus={displayedVideoStatus}
               generatedImageUrl={analysis.generated_image_url}
-              hasVideoJob={!!analysis.fal_video_request_id}
+              hasVideoJob={!!videoRequestId}
+              analysisCompleted={analysis.status === 'completed'}
             />
 
           </div>

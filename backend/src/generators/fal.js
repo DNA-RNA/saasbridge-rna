@@ -2,6 +2,9 @@ import { fal } from '@fal-ai/client';
 
 fal.config({ credentials: process.env.FAL_KEY });
 
+const VIDEO_MODEL = 'fal-ai/ltx-2.3/image-to-video/fast';
+const TERMINAL_VIDEO_ERRORS = new Set([400, 401, 402, 403, 404, 410, 422]);
+
 // Generate a lifestyle/usage scene image from product image
 export async function generateProductImage(_imageUrl, prompt) {
   const enhancedPrompt = prompt ||
@@ -42,16 +45,34 @@ export async function checkVideoStatus(requestId) {
   if (status.status === 'COMPLETED') {
     const result = await fal.queue.result('fal-ai/minimax/video-01-live', {
       requestId,
+      logs: false,
     });
     return {
       status: 'completed',
       videoUrl: result.data?.video?.url || result.data?.video_url || null,
     };
   }
-
-  if (status.status === 'FAILED') {
-    return { status: 'failed', videoUrl: null };
+  x
+  if (status.error || status.status === 'FAILED') {
+    console.error(`[fal] Video job failed (${requestId}): ${status.error_type || status.status}`);
+    return failed;
   }
 
-  return { status: 'in_progress', videoUrl: null };
+  if (status.status !== 'COMPLETED') {
+    return { status: 'in_progress', videoUrl: null };
+  }
+
+  const { data } = await fal.queue.result(VIDEO_MODEL, { requestId });
+  const videoUrl = data?.video?.url;
+  if (!videoUrl) {
+    console.error(`[fal] Video result missing URL (${requestId})`);
+    return failed;
+  }
+
+  return { status: 'completed', videoUrl };
+} catch (error) {
+  if (!TERMINAL_VIDEO_ERRORS.has(error.status)) throw error;
+  console.error(`[fal] Video result failed (${requestId}): HTTP ${error.status} ${error.body?.type || error.message}`);
+  return failed;
+}
 }

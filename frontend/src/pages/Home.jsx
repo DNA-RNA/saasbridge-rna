@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Link, TrendingUp, Zap, BarChart3 } from 'lucide-react';
+import { Search, Link, ArrowUpRight, ScanSearch, ChartNoAxesCombined, WandSparkles } from 'lucide-react';
 import { useAnalysis } from '../hooks/useAnalysis';
 import SearchResults from '../components/SearchResults';
 import { searchProducts, analyzeProduct } from '../lib/api';
@@ -59,42 +59,38 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-brand-dark">
+    <div className="min-h-screen">
       {/* Header */}
-      <header className="border-b border-brand-border">
+      <header className="border-b border-brand-border/70 bg-white/55 backdrop-blur-xl">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-brand-orange rounded-xl flex items-center justify-center">
-              <BarChart3 size={18} className="text-white" />
-            </div>
-            <span className="text-xl font-bold">SaasBridge</span>
+            <img src="/logo.svg.svg" alt="SaasBridge" className="h-10 w-10 object-contain" />
+            <span className="font-bold tracking-tight text-brand-ink">SaasBridge</span>
           </div>
-          <span className="text-sm text-brand-muted">Akıllı Ürün Analizi</span>
+          <span className="hidden sm:block text-xs font-semibold uppercase tracking-[0.18em] text-brand-muted">Ürün karar platformu</span>
         </div>
       </header>
 
       {/* Hero */}
-      <main className="max-w-4xl mx-auto px-6 pt-20 pb-12">
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 bg-brand-card border border-brand-border rounded-full px-4 py-2 text-sm text-brand-orange mb-6">
-            <Zap size={14} />
-            <span>AI destekli canlı analiz</span>
+      <main className="max-w-6xl mx-auto px-6 pt-16 md:pt-24 pb-16">
+        <div className="max-w-4xl mb-12">
+          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-brand-muted mb-7">
+            <span className="w-7 h-px bg-brand-orange" /> Canlı pazar verisi
           </div>
 
-          <h1 className="text-5xl font-extrabold leading-tight mb-4">
-            Bu ürün ne kadar<br />
-            <span className="text-brand-orange">sattı, satmalı mısın?</span>
+          <h1 className="text-4xl sm:text-5xl md:text-7xl font-extrabold leading-[1.04] tracking-[-0.045em] mb-6 text-brand-ink">
+            Ürünü değil,<br />
+            <span className="text-brand-orange">kararını analiz et.</span>
           </h1>
 
-          <p className="text-xl text-brand-muted max-w-xl mx-auto">
-            Ürün linkini yapıştır ya da anahtar kelime yaz.
-            Fiyat, stok, rakip ve müşteri sinyallerini canlı toplayalım.
+          <p className="text-lg md:text-xl text-brand-muted max-w-2xl leading-relaxed">
+            Bir ürün linkinden fiyat, rekabet ve müşteri sinyallerini çıkar. Ne satacağını sezgiyle değil, güncel pazar verisiyle seç.
           </p>
         </div>
 
         {/* Search Box */}
         <form onSubmit={handleSubmit} className="relative">
-          <div className="flex items-center bg-brand-card border border-brand-border rounded-2xl overflow-hidden focus-within:border-brand-orange transition-colors">
+          <div className="flex flex-col sm:flex-row sm:items-center bg-white border border-brand-border rounded-[1.4rem] overflow-hidden focus-within:border-brand-orange transition-all shadow-[0_20px_60px_rgba(148,116,129,.12)] p-2">
             <div className="flex items-center gap-2 pl-5 text-brand-muted">
               {isUrl(input) ? <Link size={18} /> : <Search size={18} />}
             </div>
@@ -103,7 +99,7 @@ export default function Home() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ürün linki yapıştır ya da 'terlik' gibi anahtar kelime yaz..."
-              className="flex-1 bg-transparent text-white placeholder-brand-muted px-4 py-5 text-base outline-none"
+              className="flex-1 bg-transparent text-brand-ink placeholder-brand-muted/70 px-4 py-4 text-base outline-none min-w-0"
             />
             <button
               type="submit"
@@ -113,7 +109,7 @@ export default function Home() {
               {loading || searching ? (
                 <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
               ) : (
-                <TrendingUp size={16} />
+                <ArrowUpRight size={16} />
               )}
               {isUrl(input) ? 'Analiz Et' : 'Ara'}
             </button>
@@ -133,7 +129,7 @@ export default function Home() {
                 <button
                   key={i}
                   onClick={() => setInput(url)}
-                  className="text-xs bg-brand-card border border-brand-border hover:border-brand-orange text-brand-muted hover:text-white px-3 py-1.5 rounded-full transition-colors"
+                  className="text-xs bg-white/70 border border-brand-border hover:border-brand-orange text-brand-muted hover:text-brand-ink px-3 py-1.5 rounded-full transition-colors"
                 >
                   {label}
                 </button>
@@ -153,16 +149,16 @@ export default function Home() {
 
         {/* Feature pills */}
         {!searchResults && (
-          <div className="mt-16 grid grid-cols-3 gap-4">
+          <div className="mt-20 grid grid-cols-1 md:grid-cols-3 border-y border-brand-border divide-y md:divide-y-0 md:divide-x divide-brand-border">
             {[
-              { icon: '🕷', title: 'Canlı Scraping', desc: 'Scrape.do ile anlık veri' },
-              { icon: '🤖', title: 'AI Analiz', desc: 'Wiro ile derin içgörü' },
-              { icon: '🎬', title: 'İçerik Üretimi', desc: 'fal.ai ile görsel + video' },
+              { icon: ScanSearch, title: 'Pazarı tara', desc: 'Fiyat, stok ve rakip hareketlerini tek görünümde topla.' },
+              { icon: ChartNoAxesCombined, title: 'Sinyali oku', desc: 'Talep ve rekabet verisini anlaşılır bir karara dönüştür.' },
+              { icon: WandSparkles, title: 'Satışa hazırla', desc: 'Ürün metnini ve kreatiflerini pazaryerine göre üret.' },
             ].map((f) => (
-              <div key={f.title} className="card text-center">
-                <div className="text-3xl mb-2">{f.icon}</div>
-                <div className="font-semibold text-sm">{f.title}</div>
-                <div className="text-brand-muted text-xs mt-1">{f.desc}</div>
+              <div key={f.title} className="py-7 md:px-8 first:md:pl-0 last:md:pr-0">
+                <f.icon size={21} className="text-brand-orange mb-5" />
+                <div className="font-bold text-brand-ink">{f.title}</div>
+                <div className="text-brand-muted text-sm mt-2 leading-relaxed">{f.desc}</div>
               </div>
             ))}
           </div>
