@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Store, ExternalLink, CheckCircle } from 'lucide-react';
-import { sendToTrendyol, getMarketplaceGuide } from '../../lib/api';
-import MarketplaceBrand from '../MarketplaceBrand';
+import { Store, ExternalLink, CheckCircle, Upload, Loader, ChevronRight } from 'lucide-react';
+import { sendToTrendyol, pushToIkas } from '../../lib/api';
 
-const MARKETPLACES = [
-  { id: 'trendyol', name: 'Trendyol' },
-  { id: 'ikas', name: 'ikas' },
+const PLATFORMS = [
+  { id: 'ikas', name: 'ikas Mağazam var', subtitle: 'dolceev.myikas.com', icon: '🏪', color: '#8B5CF6' },
+  { id: 'trendyol', name: 'Trendyol Mağazam var', subtitle: 'partner.trendyol.com', icon: '🛍', color: '#F27A1A' },
+  { id: 'none', name: 'Mağazam yok', subtitle: 'Nasıl açarım?', icon: '➕', color: '#6B7280' },
 ];
 
 export default function MarketplaceAction({ analysis }) {
@@ -23,46 +23,22 @@ export default function MarketplaceAction({ analysis }) {
 
       {!platform && (
         <div>
-          <p className="text-brand-muted text-sm mb-4">Aktif bir pazaryeri mağazanız var mı?</p>
-          <div className="flex gap-3">
-            <button
-              onClick={() => handleHasStore(true)}
-              className="btn-primary flex-1"
-            >
-              Evet, mağazam var
-            </button>
-            <button
-              onClick={() => handleHasStore(false)}
-              className="btn-secondary flex-1"
-            >
-              Hayır, açmak istiyorum
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Step 2: Select marketplace */}
-      {hasStore !== null && !selectedMarketplace && (
-        <div>
-          <div className="flex items-center gap-2 mb-4">
-            <span className="text-sm text-brand-muted">
-              {hasStore ? 'Hangi pazaryerine göndermek istiyorsunuz?' : 'Hangi pazaryerinde açmak istiyorsunuz?'}
-            </span>
-            <button onClick={() => handleHasStore(null)} className="text-xs text-brand-orange hover:underline ml-auto">
-              Değiştir
-            </button>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {MARKETPLACES.map((mp) => (
+          <p className="text-brand-muted text-sm mb-4">
+            Üretilen içerik ve görseli hangi platforma göndermek istersiniz?
+          </p>
+          <div className="grid grid-cols-1 gap-3">
+            {PLATFORMS.map((p) => (
               <button
-                key={mp.id}
-                onClick={() => handleMarketplaceSelect(mp.id)}
-                className="border border-brand-border hover:border-brand-orange bg-white transition-colors rounded-2xl p-4 text-left"
+                key={p.id}
+                onClick={() => setPlatform(p.id)}
+                className="flex items-center gap-4 p-4 rounded-xl border border-brand-border hover:border-brand-orange/50 transition-colors text-left"
               >
-                <MarketplaceBrand marketplace={mp.id} />
-                <div className="text-xs text-brand-muted mt-3">
-                  {mp.id === 'trendyol' ? 'Pazaryerinde ürün listele' : 'Kendi e-ticaret siteni kur'}
+                <span className="text-2xl">{p.icon}</span>
+                <div className="flex-1">
+                  <div className="text-sm font-medium">{p.name}</div>
+                  <div className="text-xs text-brand-muted">{p.subtitle}</div>
                 </div>
+                <ChevronRight size={16} className="text-brand-muted" />
               </button>
             ))}
           </div>
@@ -277,79 +253,41 @@ function TrendyolFlow({ analysis, content, onBack }) {
           </a>
         </div>
       )}
+    </div>
+  );
+}
 
-      {/* Other marketplace send */}
-      {hasStore && selectedMarketplace && selectedMarketplace !== 'trendyol' && (
-        <div>
-          <div className="flex items-center gap-2 mb-4">
-            <button onClick={() => setSelectedMarketplace(null)} className="text-xs text-brand-orange hover:underline ml-auto">
-              Geri
-            </button>
-          </div>
-          <div className="bg-brand-surface border border-brand-border rounded-2xl text-center py-6 px-4">
-            <p className="text-brand-muted text-sm">
-              {MARKETPLACES.find(m => m.id === selectedMarketplace)?.name} entegrasyonu yakında geliyor.
-            </p>
-            <p className="text-xs text-brand-muted mt-2">
-              Şimdilik üretilen içerikleri kopyalayıp ilgili satıcı panelinize yapıştırabilirsiniz.
-            </p>
-          </div>
-        </div>
-      )}
+// ── New store guide ──────────────────────────────────────────────────────────
 
-      {/* Guide for new sellers */}
-      {!hasStore && selectedMarketplace && (
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-sm font-medium">
-              {MARKETPLACES.find(m => m.id === selectedMarketplace)?.name} Mağaza Açma Rehberi
-            </span>
-            <button onClick={() => setSelectedMarketplace(null)} className="text-xs text-brand-orange hover:underline">
-              Geri
-            </button>
-          </div>
-
-          {loadingGuide ? (
-            <div className="flex justify-center py-8">
-              <div className="w-6 h-6 border-2 border-brand-orange border-t-transparent rounded-full animate-spin" />
+function NewStoreGuide({ onBack }) {
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-4">
+        <span className="text-sm font-medium">Mağaza nasıl açılır?</span>
+        <button onClick={onBack} className="text-xs text-brand-orange hover:underline">Geri</button>
+      </div>
+      <div className="space-y-3">
+        {[
+          { name: 'ikas', desc: 'Kendi markanı kur, ikas altyapısıyla sat', url: 'https://www.ikas.com', icon: '🏪' },
+          { name: 'Trendyol Partner', desc: 'Türkiye\'nin en büyük pazaryerinde mağaza aç', url: 'https://partner.trendyol.com', icon: '🛍' },
+          { name: 'Hepsiburada', desc: 'Satıcı başvurusu ve ürün listele', url: 'https://satici.hepsiburada.com', icon: '🛒' },
+        ].map((m) => (
+          <a
+            key={m.name}
+            href={m.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-3 p-3 rounded-xl border border-brand-border hover:border-brand-orange/40 transition-colors"
+          >
+            <span className="text-xl">{m.icon}</span>
+            <div className="flex-1">
+              <div className="text-sm font-medium">{m.name}</div>
+              <div className="text-xs text-brand-muted">{m.desc}</div>
             </div>
-          ) : guide ? (
-            <div>
-              <div className="flex gap-4 mb-5 text-sm">
-                <div className="bg-brand-dark rounded-lg px-3 py-2 border border-brand-border">
-                  <span className="text-brand-muted block text-xs">Komisyon</span>
-                  <span className="font-medium">{guide.commission}</span>
-                </div>
-                <div className="bg-brand-dark rounded-lg px-3 py-2 border border-brand-border">
-                  <span className="text-brand-muted block text-xs">Kurulum Süresi</span>
-                  <span className="font-medium">{guide.setupTime}</span>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                {guide.steps.map((step) => (
-                  <div key={step.step} className="flex gap-3 items-start">
-                    <div className="w-7 h-7 rounded-full bg-brand-orange/20 text-brand-orange text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
-                      {step.step}
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium">{step.title}</p>
-                      <p className="text-xs text-brand-muted mt-0.5">{step.description}</p>
-                      {step.url && (
-                        <a href={step.url} target="_blank" rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-brand-orange hover:underline mt-1">
-                          <ExternalLink size={10} />
-                          {step.url}
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null}
-        </div>
-      )}
+            <ExternalLink size={14} className="text-brand-muted" />
+          </a>
+        ))}
+      </div>
     </div>
   );
 }

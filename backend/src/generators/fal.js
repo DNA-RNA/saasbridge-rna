@@ -38,21 +38,12 @@ export async function startVideoGeneration(imageUrl, productName) {
 }
 
 export async function checkVideoStatus(requestId) {
-  const status = await fal.queue.status('fal-ai/minimax/video-01-live', {
-    requestId,
-    logs: false,
-  });
-
-  if (status.status === 'COMPLETED') {
-    const result = await fal.queue.result('fal-ai/minimax/video-01-live', {
+  const failed = { status: 'failed', videoUrl: null };
+  try {
+    const status = await fal.queue.status('fal-ai/minimax/video-01-live', {
       requestId,
       logs: false,
     });
-    return {
-      status: 'completed',
-      videoUrl: result.data?.video?.url || result.data?.video_url || null,
-    };
-  }
 
     if (status.error || status.status === 'FAILED') {
       console.error(`[fal] Video job failed (${requestId}): ${status.error_type || status.status}`);
@@ -63,8 +54,11 @@ export async function checkVideoStatus(requestId) {
       return { status: 'in_progress', videoUrl: null };
     }
 
-    const { data } = await fal.queue.result(VIDEO_MODEL, { requestId });
-    const videoUrl = data?.video?.url || data?.video_url;
+    const result = await fal.queue.result('fal-ai/minimax/video-01-live', {
+      requestId,
+      logs: false,
+    });
+    const videoUrl = result.data?.video?.url || result.data?.video_url;
     if (!videoUrl) {
       console.error(`[fal] Video result missing URL (${requestId})`);
       return failed;
